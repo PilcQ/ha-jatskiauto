@@ -1,0 +1,73 @@
+# Jätskiauto – HA-integraatio: siirtodokumentti
+
+Projekti koskee Jätskiauto-integraatiota ja sen julkaisua Home Assistant Marketplaceen.
+Repo: https://github.com/PilcQ/ha-jatskiauto
+
+## Versio 1.0.0 (13.12.2026): yleiskäyttöinen
+
+- Asennus UI:sta (config_flow): 1) postinumero → reitti haetaan ja pysäkit listataan, 2) pysäkki valitaan pudotusvalikosta. Yksi config entry per pysäkki, unique_id `{postinumero}_{pysäkki}`.
+- YAML-konfiguraatio poistui (vanha `sensors/jatskiauto.yaml` pitää poistaa päivitettäessä).
+- Asennusikkunan alkuteksti selittää, mitä integraatio tekee, ja kertoo, että se on yhteisön tekemä eikä Jätskiauton virallinen (fi + en käännökset).
+- Sensori: aikaleima (device_class timestamp), nimi "Seuraava käynti", oma laite per pysäkki (entry_type service). Vanha tekstitila siirtyi attribuuttiin `summary`; `next_{1,2}_*` -attribuutit säilyivät.
+- Päivitysväli on asetus (options flow, `OptionsFlowWithReload`, 1–48 h, oletus 12 h).
+- Pysäkin haku: ensin tarkka osuma, sitten osittainen. Vuosiluku päätellään (±6 kk tästä päivästä).
+- Repossa: README (selitys + epävirallisuus + esimerkkiautomaatio), CHANGELOG, hacs.json, MIT-lisenssi, brand-ikonit, GitHub Actions (hassfest, hacs/action, pytest), testit (11 kpl, menevät läpi synteettisellä tekstillä ja PDF:llä).
+- Testaamatta: oikea jatskiauto.com-PDF (ei saatavilla kehitysympäristössä) ja ajo oikeassa HA 2026.11+:ssa.
+
+## Rakenne (custom_components/jatskiauto/)
+
+| Tiedosto | Sisältö |
+|---|---|
+| `__init__.py` | `async_setup_entry` / `async_unload_entry`, coordinator `entry.runtime_data`:ssa |
+| `const.py` | domain, conf-avaimet, päivitysvälin oletus ja rajat, reitti-URL |
+| `api.py` | PDF:n haku (HA:n aiohttp-sessio) ja tekstiksi purku executorissa |
+| `parser.py` | puhdas Python: `parse_schedule_text()`, `list_stops()`, `match_stops()`, `infer_date()`, `get_next_stops()`, `format_visit()` |
+| `coordinator.py` | `DataUpdateCoordinator`, päivitysväli optioista |
+| `config_flow.py` | config flow (user → stop) ja options flow |
+| `sensor.py` | aikaleimasensori ja attribuutit |
+| `manifest.json`, `strings.json`, `translations/` | metatiedot ja käännökset |
+| `brand/icon.png`, `brand/icon@2x.png` | 256×256 ja 512×512 |
+
+## Toiminta
+
+Integraatio hakee PDF-reittitiedoston osoitteesta `https://www.jatskiauto.com/reitti/{postinumero}`, purkaa sen tekstiksi pypdf:llä, etsii valitun pysäkin ja palauttaa 2 seuraavaa pysähtymisaikaa.
+
+## Tekniset päätökset
+
+- PDF-parsinta: asiakasnakyma.jatskiauto.com on JS-SPA ilman julkista APIa.
+- pypdf (puhdas Python), ei pdfplumber (C-riippuvuudet eivät asennu HA OS:ään).
+- PDF-rakenne: reitit alkavat `REITTI`; päivät muodossa `Ti 17.03, Ti 14.04, ...`; pysäkkirivit `15:50 Turvetie 7`; pysäkki toistuu jokaisena reitin päivänä.
+- Ei autentikaatiota, ei tiedossa olevaa rate-limitiä.
+- parser.py ei tuo Home Assistantia, joten testit ajetaan ilman HA:ta.
+
+## Tunnetut ongelmat
+
+- Parseri testattu vain 01750-alueen datalla (alkuperäinen YAML-versio) ja synteettisellä datalla (v1.0.0).
+- Epävarmaa: erikoisreitit / juhlapyhäpoikkeukset; useita reittejä samalle pysäkille (tuettu: käynnit yhdistetään ja järjestetään).
+
+## Seuraavat askeleet
+
+- [x] Päivitysväli asetukseksi (options flow)
+- [x] config_flow (UI-konfigurointi)
+- [x] GitHub-repo ja CI
+- [ ] Testaa v1.0.0 omassa HA:ssa oikealla PDF:llä (asenna custom-repositoryna)
+- [ ] Testaa muilla postinumeroilla
+- [ ] Tee tagattu GitHub-release `v1.0.0`
+- [ ] Marketplace-oletuskatalogi (hacs/default PR), jos toimii pidemmällä aikavälillä
+
+## Marketplace-julkaisu (HA 2026.11+)
+
+HACS korvautui HA 2026.11:ssä sisäänrakennetulla Marketplacella (Asetukset > Marketplace). Sama katalogi (hacs/default), sama `hacs.json` ja sama hakemistorakenne, joten julkaisuvaatimukset ovat käytännössä samat kuin HACS:ssä.
+
+- `hacs.json` repon juuressa on pakollinen.
+- Marketplace tarjoaa vain GitHub-releaseja (ei oletushaaraa) → tee tagatut releaset; `version` manifest.jsonissa pitää vastata tagia.
+- `manifest.json`: `version`, `issue_tracker`, `codeowners`, `documentation` (kunnossa).
+- Brändi-ikoni integraation sisällä: `custom_components/jatskiauto/brand/` (kunnossa).
+- Yksi integraatio per repo (kunnossa).
+- CI: `hassfest` + `hacs/action` (kunnossa). hacs/action vaatii lisäksi repolle kuvauksen ja topicit GitHubissa.
+- Ennen oletuskatalogiin hakemista käyttäjät voivat lisätä repon Marketplaceen custom-repositoryna.
+
+### Releasen teko
+
+1. Päivitä `version` manifest.jsoniin ja CHANGELOG.md.
+2. GitHub → Releases → Draft a new release → tag `v1.0.0` → Publish.

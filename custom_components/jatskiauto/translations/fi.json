@@ -1,0 +1,51 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Jätskiauto",
+        "description": "Tämä integraatio näyttää, milloin Jätskiauto seuraavan kerran pysähtyy valitsemallasi pysäkillä. Tiedot luetaan jatskiauto.comin julkisesta reitti-PDF:stä.\n\nIntegraatio on yhteisön tekemä, eikä se ole Jätskiauton virallinen tuote.\n\nSyötä postinumerosi, niin reitti haetaan.",
+        "data": {
+          "postal_code": "Postinumero"
+        },
+        "data_description": {
+          "postal_code": "Viisi numeroa, esim. 11710."
+        }
+      },
+      "stop": {
+        "title": "Valitse pysäkki",
+        "description": "Postinumeron {postal_code} reitin pysäkit.",
+        "data": {
+          "stop_name": "Pysäkki"
+        }
+      }
+    },
+    "error": {
+      "invalid_postal_code": "Syötä viisinumeroinen postinumero.",
+      "cannot_connect": "Reittiä ei saatu haettua tälle postinumerolle. Tarkista postinumero ja yritä uudelleen.",
+      "no_stops": "Tämän postinumeron reitiltä ei löytynyt pysäkkejä."
+    },
+    "abort": {
+      "already_configured": "Tämä pysäkki on jo lisätty."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Jätskiauton asetukset",
+        "data": {
+          "scan_interval": "Päivitysväli"
+        },
+        "data_description": {
+          "scan_interval": "Kuinka usein reitti haetaan, tunteina (1–48)."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_visit": {
+        "name": "Seuraava käynti"
+      }
+    }
+  }
+}

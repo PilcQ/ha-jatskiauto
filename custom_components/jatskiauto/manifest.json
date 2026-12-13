@@ -1,0 +1,12 @@
+{
+  "domain": "jatskiauto",
+  "name": "Jätskiauto",
+  "codeowners": ["@PilcQ"],
+  "config_flow": true,
+  "documentation": "https://github.com/PilcQ/ha-jatskiauto",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/PilcQ/ha-jatskiauto/issues",
+  "requirements": ["pypdf>=5.1.0"],
+  "version": "1.0.0"
+}
