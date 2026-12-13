@@ -17,7 +17,7 @@ Näyttää, milloin Jätskiauto seuraavan kerran pysähtyy valitsemallasi pysäk
 
 1. Hakee postinumerosi reitti-PDF:n osoitteesta `https://www.jatskiauto.com/reitti/{postinumero}`.
 2. Lukee PDF:stä reitit, käyntipäivät ja pysäkkien kellonajat.
-3. Luo valitsemallesi pysäkille kaksi sensoria: seuraavan käynnin aikaleiman ja luettavan tilanneteksin.
+3. Luo valitsemallesi pysäkille kaksi sensoria: seuraavan käynnin aikaleiman ja luettavan tilannetekstin.
 4. Jos auto ei liikennöi pysäkillä kuluvana kuukautena, päivän ja kellonajan sijasta kerrotaan "Ei liikennöi tässä kuussa".
 
 ## Asennus
