@@ -67,7 +67,7 @@ Aikaleimasensorin attribuutit:
 | `next_1_stop`, `next_2_stop` | `Eprantie 2` |
 | `next_1_route`, `next_2_route` | `REITTI 12` |
 
-Pysäkki haetaan ensin tarkalla nimellä ja sitten osittaisella osumalla. Vuosiluku päätellään, koska PDF:ssä on vain päivä ja kuukausi (lähin ±6 kk päähän tästä päivästä).
+Pysäkki haetaan ensin tarkalla nimellä ja sitten osittaisella osumalla. Pysäkkilistassa näkyvät vain reitit, joiden otsikossa on syöttämäsi postinumero. Kauden vuosi luetaan PDF:n ensimmäiseltä riviltä (esim. `ESJ141_2026`); jos sitä ei löydy, vuosi päätellään (lähin ±6 kk päähän tästä päivästä).
 
 ## Esimerkkiautomaatio
 

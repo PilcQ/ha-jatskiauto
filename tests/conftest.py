@@ -17,17 +17,33 @@ PARSER_PATH = (
 )
 
 SAMPLE_TEXT = """\
-Jätskiauto reittiaikataulu
-REITTI 12
-Ti 17.03, Ti 14.04, Ti 12.05,
-Ti 09.06
+TEST001_2026
+Aikataulun ajat ovat tavoiteaikoja.
+REITTI 11_206_23 TIISTAI
+11710, 11910
+Ti 17.03, Ti 14.04, Ti 12.05, Ti
+09.06.
+Jäätelöauto: 0400000000
+
+ESIMERKKI (11710)
 15:50 Turvetie 7
 16:05 Eprantie 2
 16:20 Eprankuja 1
-REITTI 13
-Ke 18.03, Ke 15.04
+16:30 Lähtöaika
+REITTI 11_207_11 KESKIVIIKKO
+11100, 11710
+Ke 18.03, Ke
+15.04.
+Jäätelöauto: 0400000001
+
+KESKUSTA (11100)
 17:10 Koivukuja 3
 17:30 Eprantie 2
+REITTI 11_208_16 LAUANTAI
+11130
+La 21.03
+MUU (11130)
+12:00 Muukatu 1
 """
 
 

@@ -2,6 +2,9 @@
 
 ## 1.0.1 – 2026-12-13
 
+- Parseri testattu oikealla jatskiauto.com-PDF:llä (11710): rivin yli jakautuvat päivämäärät (`Ma` / `24.08.`) luetaan oikein, ja `Lähtöaika`-rivi ei enää näy pysäkkinä.
+- Kauden vuosi luetaan PDF:stä (esim. `ESJ141_2026`), joten päättyneen kauden päiviä ei siirretä seuraavalle vuodelle. Talvella näytetään "Ei liikennöi tässä kuussa".
+- Pysäkkilistassa näytetään vain reitit, jotka palvelevat syötettyä postinumeroa.
 - Selkeämmät virheet asennuksessa: yhteysvirhe (`cannot_connect`) ja lukukelvoton vastaus (`invalid_response`) erotellaan, ja tarkka syy kirjataan Home Assistantin lokiin.
 - Reitin haussa selainmainen User-Agent ja `Accept: application/pdf`.
 - Jos PDF:stä ei löydy reittejä, lokiin kirjataan alku puretusta tekstistä vianetsintää varten.

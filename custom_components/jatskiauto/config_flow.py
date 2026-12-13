@@ -71,7 +71,7 @@ class JatskiautoConfigFlow(ConfigFlow, domain=DOMAIN):
                     _LOGGER.warning("Jätskiauto setup: %s", err)
                     errors["base"] = "invalid_response"
                 else:
-                    stops = list_stops(routes)
+                    stops = list_stops(routes, postal_code)
                     if not stops:
                         errors["base"] = "no_stops"
                     else:

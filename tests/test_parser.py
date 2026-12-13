@@ -10,19 +10,32 @@ TZ = ZoneInfo("Europe/Helsinki")
 
 def test_parse_routes(parser, sample_text):
     routes = parser.parse_schedule_text(sample_text)
-    assert [r.name for r in routes] == ["REITTI 12", "REITTI 13"]
+    assert [r.name for r in routes] == [
+        "REITTI 11_206_23 TIISTAI",
+        "REITTI 11_207_11 KESKIVIIKKO",
+        "REITTI 11_208_16 LAUANTAI",
+    ]
+    # the last date wraps onto the next line
     assert routes[0].dates == [(17, 3), (14, 4), (12, 5), (9, 6)]
+    assert routes[1].dates == [(18, 3), (15, 4)]
     assert routes[0].stops[0] == (time(15, 50), "Turvetie 7")
+    assert routes[0].postal_codes == {"11710", "11910"}
+    assert routes[0].year == 2026
+    # "Lähtöaika" is the departure time, not a stop
+    assert all(name != "Lähtöaika" for _, name in routes[0].stops)
 
 
 def test_list_stops_unique_in_order(parser, sample_text):
     routes = parser.parse_schedule_text(sample_text)
-    assert parser.list_stops(routes) == [
+    assert parser.list_stops(routes, "11710") == [
         "Turvetie 7",
         "Eprantie 2",
         "Eprankuja 1",
         "Koivukuja 3",
     ]
+    assert parser.list_stops(routes, "11130") == ["Muukatu 1"]
+    # unknown postal code: all stops
+    assert len(parser.list_stops(routes, "99999")) == 5
 
 
 def test_exact_match_wins_over_partial(parser, sample_text):
@@ -50,7 +63,7 @@ def test_next_stops_across_routes(parser, sample_text):
         datetime(2026, 3, 18, 17, 30, tzinfo=TZ),
         datetime(2026, 4, 14, 16, 5, tzinfo=TZ),
     ]
-    assert visits[0].route == "REITTI 13"
+    assert visits[0].route == "REITTI 11_207_11 KESKIVIIKKO"
 
 
 def test_same_day_before_visit_counts(parser, sample_text):
@@ -65,6 +78,14 @@ def test_no_future_visits(parser, sample_text):
     now = datetime(2026, 7, 1, 12, 0, tzinfo=TZ)
     assert parser.get_next_stops(routes, "Turvetie 7", now) == []
     assert parser.format_visit(None) == "Ei tulevia aikoja"
+
+
+def test_season_year_from_pdf(parser, sample_text):
+    routes = parser.parse_schedule_text(sample_text)
+    # December 2026: the 2026 season is over; do not roll dates into 2027
+    now = datetime(2026, 12, 13, 10, 0, tzinfo=TZ)
+    assert parser.get_next_stops(routes, "Turvetie 7", now) == []
+    assert not parser.operates_in_month(routes, "Turvetie 7", now.date())
 
 
 def test_year_inference_across_new_year(parser):
@@ -85,12 +106,13 @@ def test_format_visit(parser, sample_text):
 def test_extract_text_from_pdf(parser, sample_pdf):
     text = parser.extract_pdf_text(sample_pdf)
     routes = parser.parse_schedule_text(text)
-    assert parser.list_stops(routes) == [
+    assert parser.list_stops(routes, "11710") == [
         "Turvetie 7",
         "Eprantie 2",
         "Eprankuja 1",
         "Koivukuja 3",
     ]
+    assert routes[0].year == 2026
 
 
 def test_operates_in_month(parser, sample_text):

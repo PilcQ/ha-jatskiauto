@@ -12,8 +12,9 @@ Repo: https://github.com/PilcQ/ha-jatskiauto
 - Kuukausiliikennöinti: jos pysäkin reittipäivissä ei ole yhtään päivää kuluvalla kuukaudella, "Tilanne"-sensori näyttää "Ei liikennöi tässä kuussa", aikaleimasensori on tyhjä ja `operating_this_month` = false. Kuukausi tarkistetaan jokaisella päivityksellä, joten kuun vaihtuessa muutos näkyy viimeistään päivitysvälin kuluttua.
 - Päivitysväli on asetus (options flow, `OptionsFlowWithReload`, 1–48 h, oletus 12 h).
 - Pysäkin haku: ensin tarkka osuma, sitten osittainen. Vuosiluku päätellään (±6 kk tästä päivästä).
-- Repossa: README (selitys + epävirallisuus + esimerkkiautomaatio), CHANGELOG, hacs.json, MIT-lisenssi, brand-ikonit, GitHub Actions (hassfest, hacs/action, pytest), testit (13 kpl, menevät läpi synteettisellä tekstillä ja PDF:llä).
-- Testaamatta: oikea jatskiauto.com-PDF (ei saatavilla kehitysympäristössä) ja ajo oikeassa HA 2026.11+:ssa.
+- Repossa: README (selitys + epävirallisuus + esimerkkiautomaatio), CHANGELOG, hacs.json, MIT-lisenssi, brand-ikonit, GitHub Actions (hassfest, hacs/action, pytest), testit (14 kpl, menevät läpi synteettisellä tekstillä ja PDF:llä).
+- v1.0.1: parseri testattu oikealla PDF:llä (ESJ141_2026, postinumero 11710): 3 reittiä, 11710:lle 57 pysäkkiä, Eprantie 2 ke klo 15:35. Kauden vuosi luetaan PDF:n 1. riviltä. Rivin yli jakautuvat päivät ja `Lähtöaika`-rivit käsitellään. Pysäkkilista suodatetaan reitin postinumeroilla.
+- v1.0.0:n asennus HA:ssa antoi `cannot_connect` ilman syytä lokissa; v1.0.1 kirjaa syyn. HA pitää käynnistää uudelleen asennuksen jälkeen (muuten käännökset näkyvät avaimina).
 
 ## Rakenne (custom_components/jatskiauto/)
 
@@ -37,7 +38,7 @@ Integraatio hakee PDF-reittitiedoston osoitteesta `https://www.jatskiauto.com/re
 
 - PDF-parsinta: asiakasnakyma.jatskiauto.com on JS-SPA ilman julkista APIa.
 - pypdf (puhdas Python), ei pdfplumber (C-riippuvuudet eivät asennu HA OS:ään).
-- PDF-rakenne: reitit alkavat `REITTI`; päivät muodossa `Ti 17.03, Ti 14.04, ...`; pysäkkirivit `15:50 Turvetie 7`; pysäkki toistuu jokaisena reitin päivänä.
+- PDF-rakenne (oikea PDF): 1. rivi `ESJ141_2026` (aikataulu + kausi), sitten ohjeteksti. Reitti: `REITTI 11_206_23 KESKIVIIKKO`, rivi postinumeroita `11100, 11190, 11710, 11910`, päivät `Ke 15.04, Ke 13.05, ..., Ke` + `02.09.` (voi jakautua riveille), `Jäätelöauto: <puh>`, alueotsikot `KUMELA (11910)`, pysäkkirivit `15:35 Eprantie 2`, lopuksi `21:00 Lähtöaika`. Pysäkki käydään jokaisena reitin päivänä.
 - Ei autentikaatiota, ei tiedossa olevaa rate-limitiä.
 - parser.py ei tuo Home Assistantia, joten testit ajetaan ilman HA:ta.
 
