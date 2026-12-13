@@ -9,9 +9,10 @@ Repo: https://github.com/PilcQ/ha-jatskiauto
 - YAML-konfiguraatio poistui (vanha `sensors/jatskiauto.yaml` pitää poistaa päivitettäessä).
 - Asennusikkunan alkuteksti selittää, mitä integraatio tekee, ja kertoo, että se on yhteisön tekemä eikä Jätskiauton virallinen (fi + en käännökset).
 - Sensori: aikaleima (device_class timestamp), nimi "Seuraava käynti", oma laite per pysäkki (entry_type service). Vanha tekstitila siirtyi attribuuttiin `summary`; `next_{1,2}_*` -attribuutit säilyivät.
+- Kuukausiliikennöinti: jos pysäkin reittipäivissä ei ole yhtään päivää kuluvalla kuukaudella, "Tilanne"-sensori näyttää "Ei liikennöi tässä kuussa", aikaleimasensori on tyhjä ja `operating_this_month` = false. Kuukausi tarkistetaan jokaisella päivityksellä, joten kuun vaihtuessa muutos näkyy viimeistään päivitysvälin kuluttua.
 - Päivitysväli on asetus (options flow, `OptionsFlowWithReload`, 1–48 h, oletus 12 h).
 - Pysäkin haku: ensin tarkka osuma, sitten osittainen. Vuosiluku päätellään (±6 kk tästä päivästä).
-- Repossa: README (selitys + epävirallisuus + esimerkkiautomaatio), CHANGELOG, hacs.json, MIT-lisenssi, brand-ikonit, GitHub Actions (hassfest, hacs/action, pytest), testit (11 kpl, menevät läpi synteettisellä tekstillä ja PDF:llä).
+- Repossa: README (selitys + epävirallisuus + esimerkkiautomaatio), CHANGELOG, hacs.json, MIT-lisenssi, brand-ikonit, GitHub Actions (hassfest, hacs/action, pytest), testit (13 kpl, menevät läpi synteettisellä tekstillä ja PDF:llä).
 - Testaamatta: oikea jatskiauto.com-PDF (ei saatavilla kehitysympäristössä) ja ajo oikeassa HA 2026.11+:ssa.
 
 ## Rakenne (custom_components/jatskiauto/)
@@ -21,10 +22,10 @@ Repo: https://github.com/PilcQ/ha-jatskiauto
 | `__init__.py` | `async_setup_entry` / `async_unload_entry`, coordinator `entry.runtime_data`:ssa |
 | `const.py` | domain, conf-avaimet, päivitysvälin oletus ja rajat, reitti-URL |
 | `api.py` | PDF:n haku (HA:n aiohttp-sessio) ja tekstiksi purku executorissa |
-| `parser.py` | puhdas Python: `parse_schedule_text()`, `list_stops()`, `match_stops()`, `infer_date()`, `get_next_stops()`, `format_visit()` |
+| `parser.py` | puhdas Python: `parse_schedule_text()`, `list_stops()`, `match_stops()`, `infer_date()`, `get_next_stops()`, `operates_in_month()`, `format_visit()` |
 | `coordinator.py` | `DataUpdateCoordinator`, päivitysväli optioista |
 | `config_flow.py` | config flow (user → stop) ja options flow |
-| `sensor.py` | aikaleimasensori ja attribuutit |
+| `sensor.py` | aikaleimasensori ("Seuraava käynti") ja tekstisensori ("Tilanne") |
 | `manifest.json`, `strings.json`, `translations/` | metatiedot ja käännökset |
 | `brand/icon.png`, `brand/icon@2x.png` | 256×256 ja 512×512 |
 

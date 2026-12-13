@@ -157,8 +157,31 @@ def get_next_stops(
     return sorted(visits, key=lambda visit: visit.when)[:count]
 
 
-def format_visit(visit: Visit | None) -> str:
+def operates_in_month(routes: list[Route], stop_name: str, today: date) -> bool:
+    """Return True if the truck visits the stop on any day of today's month.
+
+    The operating days are the route dates in the PDF. Days earlier in the
+    month count too, so "operating this month" stays true after the month's
+    last visit has passed.
+    """
+    matches = match_stops(routes, stop_name)
+    for route in routes:
+        if not any(_normalize(name) in matches for _, name in route.stops):
+            continue
+        for day, month in route.dates:
+            visit_date = infer_date(day, month, today)
+            if visit_date and (visit_date.year, visit_date.month) == (today.year, today.month):
+                return True
+    return False
+
+
+def format_visit(visit: Visit | None, operating_this_month: bool = True) -> str:
     """Human readable summary, e.g. ``14.04. klo 15:50``."""
+    if not operating_this_month:
+        return NOT_OPERATING_TEXT
     if visit is None:
         return "Ei tulevia aikoja"
     return f"{visit.when.day:02d}.{visit.when.month:02d}. klo {visit.when:%H:%M}"
+
+
+NOT_OPERATING_TEXT = "Ei liikennöi tässä kuussa"

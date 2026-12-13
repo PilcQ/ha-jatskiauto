@@ -45,6 +45,9 @@
     "sensor": {
       "next_visit": {
         "name": "Seuraava käynti"
+      },
+      "status": {
+        "name": "Tilanne"
       }
     }
   }

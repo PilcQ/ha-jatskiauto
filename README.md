@@ -17,7 +17,8 @@ Näyttää, milloin Jätskiauto seuraavan kerran pysähtyy valitsemallasi pysäk
 
 1. Hakee postinumerosi reitti-PDF:n osoitteesta `https://www.jatskiauto.com/reitti/{postinumero}`.
 2. Lukee PDF:stä reitit, käyntipäivät ja pysäkkien kellonajat.
-3. Luo valitsemallesi pysäkille sensorin, jonka arvo on seuraavan käynnin aikaleima.
+3. Luo valitsemallesi pysäkille kaksi sensoria: seuraavan käynnin aikaleiman ja luettavan tilanneteksin.
+4. Jos auto ei liikennöi pysäkillä kuluvana kuukautena, päivän ja kellonajan sijasta kerrotaan "Ei liikennöi tässä kuussa".
 
 ## Asennus
 
@@ -44,18 +45,21 @@ Jokainen pysäkki on oma integraatiomerkintänsä ja oma laitteensa. Lisää use
 
 Päivitysväli (1–48 h, oletus 12 h) muutetaan integraation **Asetukset**-painikkeesta.
 
-## Sensori
+## Sensorit
 
-| | |
+| Entiteetti | Tila |
 |---|---|
-| Entiteetti | `sensor.jatskiauto_<pysäkki>_seuraava_kaynti` |
-| Tila | Seuraavan käynnin aikaleima (`device_class: timestamp`), tai tuntematon jos tulevia käyntejä ei ole |
+| `sensor.jatskiauto_<pysäkki>_seuraava_kaynti` | Seuraavan käynnin aikaleima (`device_class: timestamp`). Tuntematon, jos auto ei liikennöi tässä kuussa tai tulevia käyntejä ei ole. |
+| `sensor.jatskiauto_<pysäkki>_tilanne` | Teksti: `14.04. klo 15:50`, `Ei liikennöi tässä kuussa` tai `Ei tulevia aikoja` |
 
-Attribuutit:
+Liikennöintipäivät luetaan PDF:n reittipäivistä. Auto katsotaan liikennöiväksi kuluvana kuukautena, jos pysäkin reitillä on yksikin päivä tässä kuussa (myös jo mennyt päivä). Silloin näytetään seuraava käynti, vaikka se osuisi ensi kuulle.
+
+Aikaleimasensorin attribuutit:
 
 | Attribuutti | Esimerkki |
 |---|---|
-| `summary` | `14.04. klo 15:50` / `Ei tulevia aikoja` |
+| `summary` | `14.04. klo 15:50` / `Ei liikennöi tässä kuussa` / `Ei tulevia aikoja` |
+| `operating_this_month` | `true` / `false` |
 | `postal_code` | `11710` |
 | `next_1_datetime`, `next_2_datetime` | `2026-04-14T15:50:00+03:00` |
 | `next_1_date`, `next_2_date` | `14.04.2026` |

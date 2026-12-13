@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import timedelta
 import logging
 
@@ -19,14 +20,22 @@ from .const import (
     DOMAIN,
     NEXT_STOP_COUNT,
 )
-from .parser import Visit, get_next_stops
+from .parser import Visit, get_next_stops, operates_in_month
 
 _LOGGER = logging.getLogger(__name__)
 
 type JatskiautoConfigEntry = ConfigEntry[JatskiautoCoordinator]
 
 
-class JatskiautoCoordinator(DataUpdateCoordinator[list[Visit]]):
+@dataclass(frozen=True)
+class StopSchedule:
+    """Computed schedule for one stop."""
+
+    visits: list[Visit]
+    operating_this_month: bool
+
+
+class JatskiautoCoordinator(DataUpdateCoordinator[StopSchedule]):
     """Fetch the route PDF and compute the next visits for one stop."""
 
     config_entry: JatskiautoConfigEntry
@@ -44,16 +53,20 @@ class JatskiautoCoordinator(DataUpdateCoordinator[list[Visit]]):
         self.postal_code: str = entry.data[CONF_POSTAL_CODE]
         self.stop_name: str = entry.data[CONF_STOP_NAME]
 
-    async def _async_update_data(self) -> list[Visit]:
+    async def _async_update_data(self) -> StopSchedule:
         try:
             routes = await async_fetch_routes(self.hass, self.postal_code)
         except JatskiautoError as err:
             raise UpdateFailed(str(err)) from err
 
-        return get_next_stops(
-            routes,
-            self.stop_name,
-            dt_util.now(),
-            count=NEXT_STOP_COUNT,
-            tz=dt_util.get_default_time_zone(),
+        now = dt_util.now()
+        return StopSchedule(
+            visits=get_next_stops(
+                routes,
+                self.stop_name,
+                now,
+                count=NEXT_STOP_COUNT,
+                tz=dt_util.get_default_time_zone(),
+            ),
+            operating_this_month=operates_in_month(routes, self.stop_name, now.date()),
         )
