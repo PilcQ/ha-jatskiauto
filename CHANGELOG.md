@@ -1,5 +1,9 @@
 # Muutosloki
 
+## 1.0.2 – 2026-12-13
+
+- README: tilabadget (Validate, Tests ym.) ja Buy Me a Coffee -linkki; lisätty `FUNDING.yml`. Ei toiminnallisia muutoksia.
+
 ## 1.0.1 – 2026-12-13
 
 - Parseri testattu oikealla jatskiauto.com-PDF:llä (11710): rivin yli jakautuvat päivämäärät (`Ma` / `24.08.`) luetaan oikein, ja `Lähtöaika`-rivi ei enää näy pysäkkinä.
