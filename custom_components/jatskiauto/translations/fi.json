@@ -21,8 +21,9 @@
     },
     "error": {
       "invalid_postal_code": "Syötä viisinumeroinen postinumero.",
-      "cannot_connect": "Reittiä ei saatu haettua tälle postinumerolle. Tarkista postinumero ja yritä uudelleen.",
-      "no_stops": "Tämän postinumeron reitiltä ei löytynyt pysäkkejä."
+      "cannot_connect": "Reitin haku epäonnistui (yhteysvirhe). Tarkista yhteys ja katso Home Assistantin loki.",
+      "no_stops": "Tämän postinumeron reitiltä ei löytynyt pysäkkejä.",
+      "invalid_response": "Reitti haettiin, mutta sitä ei saatu luettua. Katso tarkemmat tiedot Home Assistantin lokista."
     },
     "abort": {
       "already_configured": "Tämä pysäkki on jo lisätty."

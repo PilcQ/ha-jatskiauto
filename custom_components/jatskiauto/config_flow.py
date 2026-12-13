@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import re
 from typing import Any
 
@@ -23,7 +24,7 @@ from homeassistant.helpers.selector import (
     TextSelector,
 )
 
-from .api import JatskiautoError, async_fetch_routes
+from .api import JatskiautoConnectionError, JatskiautoError, async_fetch_routes
 from .const import (
     CONF_POSTAL_CODE,
     CONF_SCAN_INTERVAL,
@@ -35,6 +36,8 @@ from .const import (
 )
 from .coordinator import JatskiautoConfigEntry
 from .parser import list_stops
+
+_LOGGER = logging.getLogger(__name__)
 
 POSTAL_CODE_RE = re.compile(r"^\d{5}$")
 
@@ -61,8 +64,12 @@ class JatskiautoConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 try:
                     routes = await async_fetch_routes(self.hass, postal_code)
-                except JatskiautoError:
+                except JatskiautoConnectionError as err:
+                    _LOGGER.warning("Jätskiauto setup: %s", err)
                     errors["base"] = "cannot_connect"
+                except JatskiautoError as err:
+                    _LOGGER.warning("Jätskiauto setup: %s", err)
+                    errors["base"] = "invalid_response"
                 else:
                     stops = list_stops(routes)
                     if not stops:

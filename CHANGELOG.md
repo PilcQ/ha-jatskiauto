@@ -1,5 +1,11 @@
 # Muutosloki
 
+## 1.0.1 – 2026-12-13
+
+- Selkeämmät virheet asennuksessa: yhteysvirhe (`cannot_connect`) ja lukukelvoton vastaus (`invalid_response`) erotellaan, ja tarkka syy kirjataan Home Assistantin lokiin.
+- Reitin haussa selainmainen User-Agent ja `Accept: application/pdf`.
+- Jos PDF:stä ei löydy reittejä, lokiin kirjataan alku puretusta tekstistä vianetsintää varten.
+
 ## 1.0.0 – 2026-12-13
 
 - Asennus käyttöliittymästä (config flow): postinumero → pysäkki pudotusvalikosta. Yksi merkintä per pysäkki.

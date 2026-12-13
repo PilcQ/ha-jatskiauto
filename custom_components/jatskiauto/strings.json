@@ -21,8 +21,9 @@
     },
     "error": {
       "invalid_postal_code": "Enter a five-digit postal code.",
-      "cannot_connect": "Could not load the route for this postal code. Check the postal code and try again.",
-      "no_stops": "No stops were found on the route for this postal code."
+      "cannot_connect": "Could not download the route (connection error). Check the connection and the Home Assistant log.",
+      "no_stops": "No stops were found on the route for this postal code.",
+      "invalid_response": "The route was downloaded but could not be read. See the Home Assistant log for details."
     },
     "abort": {
       "already_configured": "This stop is already configured."
