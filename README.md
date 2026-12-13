@@ -4,6 +4,15 @@
 
 [![Validate](https://github.com/PilcQ/ha-jatskiauto/actions/workflows/validate.yml/badge.svg)](https://github.com/PilcQ/ha-jatskiauto/actions/workflows/validate.yml)
 [![Tests](https://github.com/PilcQ/ha-jatskiauto/actions/workflows/tests.yml/badge.svg)](https://github.com/PilcQ/ha-jatskiauto/actions/workflows/tests.yml)
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![GitHub Release](https://img.shields.io/github/v/release/PilcQ/ha-jatskiauto)](https://github.com/PilcQ/ha-jatskiauto/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/PilcQ/ha-jatskiauto)](LICENSE)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5?logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
+[![Asennuksia](https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&logoColor=white&label=asennuksia&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.jatskiauto.total)](https://analytics.home-assistant.io/)
+[![Last commit](https://img.shields.io/github/last-commit/PilcQ/ha-jatskiauto)](https://github.com/PilcQ/ha-jatskiauto/commits/main)
+[![Issues](https://img.shields.io/github/issues/PilcQ/ha-jatskiauto)](https://github.com/PilcQ/ha-jatskiauto/issues)
+[![Stars](https://img.shields.io/github/stars/PilcQ/ha-jatskiauto?style=flat)](https://github.com/PilcQ/ha-jatskiauto/stargazers)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-pilcq-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/pilcq)
 
 Näyttää, milloin Jätskiauto seuraavan kerran pysähtyy valitsemallasi pysäkillä.
 *Shows when the Jätskiauto ice cream truck next stops at your chosen stop (Finland).*
@@ -107,3 +116,9 @@ Testit ajavat parserin synteettistä reittitekstiä ja -PDF:ää vastaan, joten 
 ## Lisenssi
 
 [MIT](LICENSE)
+
+## Tue kehitystä / Support
+
+Jos integraatiosta on iloa, voit tarjota kahvit / *If you find this useful, you can buy me a coffee:*
+
+<a href="https://buymeacoffee.com/pilcq"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=pilcq&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy Me a Coffee" height="40"></a>
