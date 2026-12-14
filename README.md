@@ -4,7 +4,7 @@
 
 [![Validate](https://github.com/PilcQ/ha-jatskiauto/actions/workflows/validate.yml/badge.svg)](https://github.com/PilcQ/ha-jatskiauto/actions/workflows/validate.yml)
 [![Tests](https://github.com/PilcQ/ha-jatskiauto/actions/workflows/tests.yml/badge.svg)](https://github.com/PilcQ/ha-jatskiauto/actions/workflows/tests.yml)
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![Marketplace Custom](https://img.shields.io/badge/Marketplace-Custom-41BDF5?logo=home-assistant&logoColor=white)](https://www.home-assistant.io/integrations/marketplace/)
 [![GitHub Release](https://img.shields.io/github/v/release/PilcQ/ha-jatskiauto)](https://github.com/PilcQ/ha-jatskiauto/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/PilcQ/ha-jatskiauto)](LICENSE)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5?logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
@@ -33,11 +33,16 @@ Näyttää, milloin Jätskiauto seuraavan kerran pysähtyy valitsemallasi pysäk
 
 ### Marketplace (Home Assistant 2026.11+)
 
-Kunnes integraatio on oletuskatalogissa, lisää se custom-repositoryna:
+Integraatio asennetaan Home Assistantin sisäänrakennetusta Marketplacesta (korvasi HACS:n versiossa 2026.11). Kunnes integraatio on oletuskatalogissa, lisää se linkillä:
 
-1. **Asetukset → Marketplace → ⋮ → Custom repositories**
-2. Repository: `https://github.com/PilcQ/ha-jatskiauto`, tyyppi **Integration**
-3. Asenna **Jätskiauto** ja käynnistä Home Assistant uudelleen.
+1. **Asetukset → Marketplace → Add from link** (oikea yläkulma).
+2. Kirjoita **GitHub link** -kenttään `PilcQ/ha-jatskiauto` (tai `https://github.com/PilcQ/ha-jatskiauto`) ja valitse **Add**. Jos tyyppiä kysytään, valitse **Integration**. Marketplace pyytää tarvittaessa yhdistämään GitHub-tilin.
+3. Avaa **Jätskiauto**, valitse **Install**, tarkista versio ja valitse uudelleen **Install**.
+4. Asetussivu avautuu yleensä heti asennuksen jälkeen (ks. [Käyttöönotto](#käyttöönotto)). Jos Home Assistant pyytää uudelleenkäynnistystä, se onnistuu korjausilmoituksesta kohdassa **Asetukset → Järjestelmä → Korjaukset**.
+
+Päivitykset tulevat Marketplacen kautta GitHub-releaseista.
+
+> Home Assistant 2026.10 tai vanhempi: lisää repo HACS:iin custom-repositoryna (tyyppi Integration). Integraatio vaatii kuitenkin version 2026.11 tai uudemman.
 
 ### Käsin
 
@@ -46,6 +51,8 @@ Kopioi `custom_components/jatskiauto` Home Assistantin `config/custom_components
 ## Käyttöönotto
 
 **Asetukset → Laitteet ja palvelut → Lisää integraatio → Jätskiauto**
+
+[![Lisää integraatio Home Assistantiin](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start?domain=jatskiauto)
 
 1. Syötä postinumero – reitti haetaan ja pysäkit listataan.
 2. Valitse pysäkki pudotusvalikosta.

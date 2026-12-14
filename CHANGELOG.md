@@ -1,5 +1,9 @@
 # Muutosloki
 
+## 1.0.3 – 2026-12-14
+
+- README: asennusohje päivitetty Home Assistantin Marketplacelle (HA 2026.11+): **Asetukset → Marketplace → Add from link** HACS:n custom repositories -valikon sijaan. HACS-badge vaihdettu Marketplace-badgeksi ja lisätty "Lisää integraatio" -painike. Ei toiminnallisia muutoksia.
+
 ## 1.0.2 – 2026-12-13
 
 - README: tilabadget (Validate, Tests ym.) ja Buy Me a Coffee -linkki; lisätty `FUNDING.yml`. Ei toiminnallisia muutoksia.

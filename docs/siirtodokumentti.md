@@ -67,7 +67,7 @@ HACS korvautui HA 2026.11:ssä sisäänrakennetulla Marketplacella (Asetukset > 
 - Brändi-ikoni integraation sisällä: `custom_components/jatskiauto/brand/` (kunnossa).
 - Yksi integraatio per repo (kunnossa).
 - CI: `hassfest` + `hacs/action` (kunnossa). hacs/action vaatii lisäksi repolle kuvauksen ja topicit GitHubissa.
-- Ennen oletuskatalogiin hakemista käyttäjät voivat lisätä repon Marketplaceen custom-repositoryna.
+- Ennen oletuskatalogiin pääsyä käyttäjät lisäävät repon kohdasta Asetukset > Marketplace > Add from link (`PilcQ/ha-jatskiauto`), sitten Install. HACS:n "Custom repositories" -valikkoa ei enää ole.
 
 ### Releasen teko
 
