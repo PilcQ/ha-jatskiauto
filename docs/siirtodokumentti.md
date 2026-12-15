@@ -27,6 +27,7 @@ Repo: https://github.com/PilcQ/ha-jatskiauto
 | `coordinator.py` | `DataUpdateCoordinator`, päivitysväli optioista |
 | `config_flow.py` | config flow (user → stop) ja options flow |
 | `sensor.py` | aikaleimasensori ("Seuraava käynti") ja tekstisensori ("Tilanne") |
+| `frontend/jatskiauto-card.js` | kojelautakortti; `__init__.py` (`async_setup`) tarjoilee ja lataa sen osoitteesta `/jatskiauto/jatskiauto-card.js?v=<versio>` |
 | `manifest.json`, `strings.json`, `translations/` | metatiedot ja käännökset |
 | `brand/icon.png`, `brand/icon@2x.png` | 256×256 ja 512×512 |
 

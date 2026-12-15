@@ -15,3 +15,6 @@ MAX_SCAN_INTERVAL_HOURS = 48
 ROUTE_URL = "https://www.jatskiauto.com/reitti/{postal_code}"
 
 NEXT_STOP_COUNT = 2
+
+CARD_FILENAME = "jatskiauto-card.js"
+CARD_URL = f"/{DOMAIN}/{CARD_FILENAME}"
