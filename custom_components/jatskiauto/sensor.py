@@ -91,6 +91,7 @@ class JatskiautoNextVisitSensor(JatskiautoEntity):
             "summary": self.summary,
             "operating_this_month": bool(schedule and schedule.operating_this_month),
             "postal_code": self.coordinator.postal_code,
+            "stop_name": self.coordinator.stop_name,
         }
         for index, visit in enumerate(schedule.visits if schedule else [], start=1):
             prefix = f"next_{index}"

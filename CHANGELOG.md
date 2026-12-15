@@ -1,5 +1,12 @@
 # Muutosloki
 
+## 1.1.0 – 2026-12-15
+
+- Uusi kojelautakortti `custom:jatskiauto-card`, joka tulee integraation mukana ilman erillistä asennusta. Tilat: tänään (minuuttilaskuri ja korostus), tulossa ja talvitauolla. Visuaalinen muokkain, usean pysäkin tuki, suomi ja englanti.
+- Kortti siirtyy seuraavaan käyntiin heti edellisen mentyä, vaikka sensori päivittyisi vasta myöhemmin.
+- Aikaleimasensorilla on uusi attribuutti `stop_name`.
+- README: kortin kuvat, selitykset ja asetukset.
+
 ## 1.0.3 – 2026-12-14
 
 - README: asennusohje päivitetty Home Assistantin Marketplacelle (HA 2026.11+): **Asetukset → Marketplace → Add from link** HACS:n custom repositories -valikon sijaan. HACS-badge vaihdettu Marketplace-badgeksi ja lisätty "Lisää integraatio" -painike. Ei toiminnallisia muutoksia.

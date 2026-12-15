@@ -28,6 +28,7 @@ Näyttää, milloin Jätskiauto seuraavan kerran pysähtyy valitsemallasi pysäk
 2. Lukee PDF:stä reitit, käyntipäivät ja pysäkkien kellonajat.
 3. Luo valitsemallesi pysäkille kaksi sensoria: seuraavan käynnin aikaleiman ja luettavan tilannetekstin.
 4. Jos auto ei liikennöi pysäkillä kuluvana kuukautena, päivän ja kellonajan sijasta kerrotaan "Ei liikennöi tässä kuussa".
+5. Tuo kojelaudalle valmiin [Jätskiauto-kortin](#kortti).
 
 ## Asennus
 
@@ -77,6 +78,7 @@ Aikaleimasensorin attribuutit:
 | `summary` | `14.04. klo 15:50` / `Ei liikennöi tässä kuussa` / `Ei tulevia aikoja` |
 | `operating_this_month` | `true` / `false` |
 | `postal_code` | `11710` |
+| `stop_name` | `Eprantie 2` |
 | `next_1_datetime`, `next_2_datetime` | `2026-04-14T15:50:00+03:00` |
 | `next_1_date`, `next_2_date` | `14.04.2026` |
 | `next_1_time`, `next_2_time` | `15:50` |
@@ -84,6 +86,41 @@ Aikaleimasensorin attribuutit:
 | `next_1_route`, `next_2_route` | `REITTI 12` |
 
 Pysäkki haetaan ensin tarkalla nimellä ja sitten osittaisella osumalla. Pysäkkilistassa näkyvät vain reitit, joiden otsikossa on syöttämäsi postinumero. Kauden vuosi luetaan PDF:n ensimmäiseltä riviltä (esim. `ESJ141_2026`); jos sitä ei löydy, vuosi päätellään (lähin ±6 kk päähän tästä päivästä).
+
+## Kortti
+
+Integraation mukana tulee kojelautakortti, joka muuttuu tilanteen mukaan. Korttia ei tarvitse asentaa erikseen eikä lisätä kojelaudan resursseihin.
+
+| Tänään | Tulossa | Talvitauolla |
+|:---:|:---:|:---:|
+| <img src="https://raw.githubusercontent.com/PilcQ/ha-jatskiauto/main/docs/images/kortti-tanaan.png" alt="Kortti, kun auto tulee tänään: Tänään 15:35, saapuu 45 min päästä" width="240"> | <img src="https://raw.githubusercontent.com/PilcQ/ha-jatskiauto/main/docs/images/kortti-tulossa.png" alt="Kortti, kun auto tulee myöhemmin: 6 päivän päästä, ke 14.4. klo 15:35" width="240"> | <img src="https://raw.githubusercontent.com/PilcQ/ha-jatskiauto/main/docs/images/kortti-talvitauko.png" alt="Kortti talvella: Talvitauolla, ei liikennöi tässä kuussa" width="240"> |
+| Auto tulee tänään. Kortti näyttää kellonajan ja laskee minuutteja saapumiseen. Viimeisen puolen tunnin ajan kortilla on korostusreunus. | Auto tulee myöhemmin. Kortti näyttää, montako päivää käyntiin on, sekä päivän ja kellonajan. Alarivillä on sitä seuraava käynti. | Auto ei liikennöi pysäkillä tässä kuussa. Jos seuraava käynti on jo tiedossa, alarivillä lukee, milloin liikennöinti jatkuu. |
+
+Kuvien ajat ovat esimerkkejä. Laskuri perustuu aikatauluun, ei auton todelliseen sijaintiin, joten auto voi tulla etuajassa tai myöhässä.
+
+### Kortin lisääminen
+
+1. Avaa kojelauta ja valitse **Muokkaa → Lisää kortti**.
+2. Hae **Jätskiauto**. Jos kortti ei näy listassa heti asennuksen tai päivityksen jälkeen, käynnistä Home Assistant uudelleen ja päivitä selain (Ctrl+F5).
+3. Valitse yksi tai useampi pysäkki. Lähin käynti näytetään isona ja muut pysäkit riveinä sen alla.
+
+Kortin napautus avaa sensorin tiedot. Kortti on suomeksi tai englanniksi käyttäjän kieliasetuksen mukaan.
+
+Sama YAML-muodossa:
+
+```yaml
+type: custom:jatskiauto-card
+entities:
+  - sensor.jatskiauto_eprantie_2_seuraava_kaynti
+```
+
+| Asetus | Oletus | Selitys |
+|---|---|---|
+| `entities` | – | Yksi tai useampi **Seuraava käynti** -sensori. Oma nimi pysäkille (vain YAML): `- entity: sensor...` ja `name: Koti`. |
+| `title` | – | Kortin otsikko |
+| `highlight_minutes` | `30` | Kuinka monta minuuttia ennen saapumista kortti korostetaan |
+| `show_image` | `true` | Näytä auton kuva |
+| `show_next` | `true` | Näytä alarivi (sitä seuraava käynti tai tauon lisätieto) |
 
 ## Esimerkkiautomaatio
 
@@ -116,9 +153,10 @@ Versiosta 1.0.0 alkaen YAML-konfiguraatiota ei enää tueta. Poista vanha `senso
 ```bash
 pip install -r requirements_test.txt
 pytest
+node --test tests/card.test.mjs
 ```
 
-Testit ajavat parserin synteettistä reittitekstiä ja -PDF:ää vastaan, joten Home Assistantia ei tarvitse asentaa. Taustatiedot ja tekniset päätökset: [docs/siirtodokumentti.md](docs/siirtodokumentti.md).
+Python-testit ajavat parserin synteettistä reittitekstiä ja -PDF:ää vastaan, joten Home Assistantia ei tarvitse asentaa. Taustatiedot ja tekniset päätökset: [docs/siirtodokumentti.md](docs/siirtodokumentti.md).
 
 ## Lisenssi
 
