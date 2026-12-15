@@ -158,6 +158,12 @@ node --test tests/card.test.mjs
 
 Python-testit ajavat parserin synteettistä reittitekstiä ja -PDF:ää vastaan, joten Home Assistantia ei tarvitse asentaa. Taustatiedot ja tekniset päätökset: [docs/siirtodokumentti.md](docs/siirtodokumentti.md).
 
+### Uuden version julkaisu
+
+1. Lisää `CHANGELOG.md`-tiedostoon osio `## X.Y.Z – VVVV-KK-PP`.
+2. Nosta `version` tiedostossa `custom_components/jatskiauto/manifest.json`.
+3. Vie muutokset main-haaraan. Release-työnkulku ajaa testit ja julkaisee releasen `vX.Y.Z`, jonka kuvaus tulee muutoslokista.
+
 ## Lisenssi
 
 [MIT](LICENSE)
