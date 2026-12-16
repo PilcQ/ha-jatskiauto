@@ -55,7 +55,7 @@ Integraatio hakee PDF-reittitiedoston osoitteesta `https://www.jatskiauto.com/re
 - [x] GitHub-repo ja CI
 - [ ] Testaa v1.0.0 omassa HA:ssa oikealla PDF:llä (asenna custom-repositoryna)
 - [ ] Testaa muilla postinumeroilla
-- [ ] Tee tagattu GitHub-release `v1.0.0`
+- [x] Tagatut GitHub-releaset, zip liitteenä (v1.1.1 alkaen)
 - [ ] Marketplace-oletuskatalogi (hacs/default PR), jos toimii pidemmällä aikavälillä
 
 ## Marketplace-julkaisu (HA 2026.11+)
@@ -73,4 +73,4 @@ HACS korvautui HA 2026.11:ssä sisäänrakennetulla Marketplacella (Asetukset > 
 ### Releasen teko
 
 1. Päivitä `version` manifest.jsoniin ja CHANGELOG.md.
-2. GitHub → Releases → Draft a new release → tag `v1.0.0` → Publish.
+2. Vie muutokset main-haaraan. `release.yml` ajaa testit ja julkaisee releasen, jonka liitteenä on `jatskiauto.zip` (`zip_release` hacs.jsonissa). Marketplacen latausmäärä lasketaan tästä tiedostosta, ja ilman sitä asennus ei onnistu.

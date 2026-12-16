@@ -41,7 +41,7 @@ Integraatio asennetaan Home Assistantin sisäänrakennetusta Marketplacesta (kor
 3. Avaa **Jätskiauto**, valitse **Install**, tarkista versio ja valitse uudelleen **Install**.
 4. Asetussivu avautuu yleensä heti asennuksen jälkeen (ks. [Käyttöönotto](#käyttöönotto)). Jos Home Assistant pyytää uudelleenkäynnistystä, se onnistuu korjausilmoituksesta kohdassa **Asetukset → Järjestelmä → Korjaukset**.
 
-Päivitykset tulevat Marketplacen kautta GitHub-releaseista.
+Päivitykset tulevat Marketplacen kautta GitHub-releaseista (`jatskiauto.zip`).
 
 > Home Assistant 2026.10 tai vanhempi: lisää repo HACS:iin custom-repositoryna (tyyppi Integration). Integraatio vaatii kuitenkin version 2026.11 tai uudemman.
 
@@ -162,7 +162,7 @@ Python-testit ajavat parserin synteettistä reittitekstiä ja -PDF:ää vastaan,
 
 1. Lisää `CHANGELOG.md`-tiedostoon osio `## X.Y.Z – VVVV-KK-PP`.
 2. Nosta `version` tiedostossa `custom_components/jatskiauto/manifest.json`.
-3. Vie muutokset main-haaraan. Release-työnkulku ajaa testit ja julkaisee releasen `vX.Y.Z`, jonka kuvaus tulee muutoslokista.
+3. Vie muutokset main-haaraan. Release-työnkulku ajaa testit ja julkaisee releasen `vX.Y.Z`, jonka kuvaus tulee muutoslokista ja jonka liitteenä on `jatskiauto.zip`. Marketplace asentaa integraation zipistä, joten älä tee releasea käsin ilman sitä.
 
 ## Lisenssi
 
