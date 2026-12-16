@@ -2,5 +2,7 @@
   "name": "Jätskiauto",
   "homeassistant": "2026.11.0",
   "country": "FI",
-  "render_readme": true
+  "render_readme": true,
+  "zip_release": true,
+  "filename": "jatskiauto.zip"
 }

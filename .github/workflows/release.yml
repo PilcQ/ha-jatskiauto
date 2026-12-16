@@ -1,6 +1,8 @@
 name: Release
 
 # Publishes a GitHub release when the version in manifest.json changes on main.
+# jatskiauto.zip is attached: the Marketplace installs from it (zip_release in
+# hacs.json) and its download count is the one shown in the Marketplace.
 # Can also be started by hand from the Actions tab.
 on:
   push:
@@ -67,12 +69,23 @@ jobs:
           pytest -q
           node --test tests/card.test.mjs
 
+      - name: Build zip
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          zip="$RUNNER_TEMP/$(jq -er .filename hacs.json)"
+          # Integration files go to the root of the zip, tracked files only.
+          git archive --format=zip -o "$zip" HEAD:custom_components/jatskiauto
+          unzip -l "$zip"
+          unzip -p "$zip" manifest.json | jq -e .version
+          unzip -t "$zip" frontend/jatskiauto-card.js
+          echo "ZIP=$zip" >> "$GITHUB_ENV"
+
       - name: Publish release
         if: steps.version.outputs.publish == 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "v$VERSION" \
+          gh release create "v$VERSION" "$ZIP" \
             --target "$GITHUB_SHA" \
             --title "v$VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md"

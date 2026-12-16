@@ -1,5 +1,9 @@
 # Muutosloki
 
+## 1.1.1 – 2026-12-16
+
+- Releasen mukana on nyt `jatskiauto.zip`, josta Marketplace asentaa integraation. Näin Marketplacen latausmäärä päivittyy. Kojelautakortti on paketissa mukana. Ei toiminnallisia muutoksia.
+
 ## 1.1.0 – 2026-12-15
 
 - Uusi kojelautakortti `custom:jatskiauto-card`, joka tulee integraation mukana ilman erillistä asennusta. Tilat: tänään (minuuttilaskuri ja korostus), tulossa ja talvitauolla. Visuaalinen muokkain, usean pysäkin tuki, suomi ja englanti.
