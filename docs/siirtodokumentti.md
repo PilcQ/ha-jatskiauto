@@ -25,10 +25,11 @@ Repo: https://github.com/PilcQ/ha-jatskiauto
 | `api.py` | PDF:n haku (HA:n aiohttp-sessio) ja tekstiksi purku executorissa |
 | `parser.py` | puhdas Python: `parse_schedule_text()`, `list_stops()`, `match_stops()`, `infer_date()`, `get_next_stops()`, `operates_in_month()`, `format_visit()` |
 | `coordinator.py` | `DataUpdateCoordinator`, päivitysväli optioista |
-| `config_flow.py` | config flow (user → stop) ja options flow |
+| `config_flow.py` | config flow (user → stop, reconfigure → stop) ja options flow |
+| `diagnostics.py` | vianmääritystiedot ilman postinumeroa, pysäkkiä ja reittiä |
 | `sensor.py` | aikaleimasensori ("Seuraava käynti") ja tekstisensori ("Tilanne") |
 | `frontend/jatskiauto-card.js` | kojelautakortti; `__init__.py` (`async_setup`) tarjoilee ja lataa sen osoitteesta `/jatskiauto/jatskiauto-card.js?v=<versio>` |
-| `manifest.json`, `strings.json`, `translations/` | metatiedot ja käännökset |
+| `manifest.json`, `translations/` | metatiedot ja käännökset |
 | `brand/icon.png`, `brand/icon@2x.png` | 256×256 ja 512×512 |
 
 ## Toiminta

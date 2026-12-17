@@ -60,7 +60,9 @@ Kopioi `custom_components/jatskiauto` Home Assistantin `config/custom_components
 
 Jokainen pysäkki on oma integraatiomerkintänsä ja oma laitteensa. Lisää useampi pysäkki toistamalla vaiheet.
 
-Päivitysväli (1–48 h, oletus 12 h) muutetaan integraation **Asetukset**-painikkeesta.
+Päivitysväli (1–48 h, oletus 12 h) muutetaan integraatiomerkinnän **Määrittele**-painikkeesta.
+
+Pysäkin tai postinumeron voi vaihtaa integraatiomerkinnän valikosta (⋮) kohdasta **Uudelleenmääritä**. Entiteettien tunnukset säilyvät, joten automaatiot ja kojelaudat toimivat edelleen. Tunnuksessa voi siksi näkyä vanhan pysäkin nimi.
 
 ## Sensorit
 
@@ -144,6 +146,24 @@ automation:
             klo {{ state_attr('sensor.jatskiauto_eprantie_2_seuraava_kaynti', 'next_1_time') }}.
 ```
 
+## Vianetsintä
+
+| Ongelma | Mitä tehdä |
+|---|---|
+| "Reitin haku epäonnistui" | Tarkista verkkoyhteys ja se, että `https://www.jatskiauto.com/reitti/{postinumero}` avautuu selaimessa. |
+| "Reitti haettiin, mutta sitä ei saatu luettua" | PDF:n muoto on voinut muuttua. [Ilmoita ongelmasta](https://github.com/PilcQ/ha-jatskiauto/issues). |
+| Seuraava käynti on "Tuntematon" | Auto ei liikennöi pysäkillä kuluvana kuukautena. Tämä on normaalia kauden ulkopuolella. |
+| Kortti ei näy | Päivitä selain tyhjentäen välimuisti (Ctrl+F5) tai käynnistä mobiilisovellus uudelleen. |
+
+Vianmääritystiedot saa integraatiomerkinnän valikosta (⋮) kohdasta **Lataa diagnostiikka**. Postinumeroa, pysäkkiä tai reittiä niissä ei ole, mutta tulevat käyntiajat ovat.
+
+## Poistaminen
+
+1. Poista Jätskiauto-kortit kojelaudoilta.
+2. **Asetukset → Laitteet ja palvelut → Jätskiauto**: poista jokainen pysäkki valikosta (⋮) kohdasta **Poista**.
+3. Poista integraatio Marketplacesta. Jos asensit sen käsin, poista kansio `config/custom_components/jatskiauto`.
+4. Käynnistä Home Assistant uudelleen.
+
 ## Päivitys vanhasta YAML-versiosta
 
 Versiosta 1.0.0 alkaen YAML-konfiguraatiota ei enää tueta. Poista vanha `sensors/jatskiauto.yaml` (tai `platform: jatskiauto` -rivit) ja lisää pysäkit käyttöliittymästä.
@@ -156,7 +176,7 @@ pytest
 node --test tests/card.test.mjs
 ```
 
-Python-testit ajavat parserin synteettistä reittitekstiä ja -PDF:ää vastaan, joten Home Assistantia ei tarvitse asentaa. Taustatiedot ja tekniset päätökset: [docs/siirtodokumentti.md](docs/siirtodokumentti.md).
+Testit vaativat Python 3.14:n. Ne käyttävät synteettistä reittitekstiä ja -PDF:ää eivätkä ota yhteyttä jatskiauto.comiin. Home Assistant asentuu testiriippuvuuksien mukana, mutta kortin latauksen testiin tarvitaan lisäksi `home-assistant-frontend` (katso [tests.yml](.github/workflows/tests.yml)). Taustatiedot ja tekniset päätökset: [docs/siirtodokumentti.md](docs/siirtodokumentti.md).
 
 ### Uuden version julkaisu
 
@@ -169,6 +189,8 @@ Python-testit ajavat parserin synteettistä reittitekstiä ja -PDF:ää vastaan,
 [MIT](LICENSE)
 
 ## Tue kehitystä / Support
+
+Ongelmat ja toiveet: [GitHub Issues](https://github.com/PilcQ/ha-jatskiauto/issues). / *Problems and ideas: [GitHub Issues](https://github.com/PilcQ/ha-jatskiauto/issues).*
 
 Jos integraatiosta on iloa, voit tarjota kahvit / *If you find this useful, you can buy me a coffee:*
 

@@ -1,5 +1,12 @@
 # Muutosloki
 
+## 1.2.0 – 2026-12-17
+
+- Pysäkin ja postinumeron voi vaihtaa lisäämättä integraatiota uudelleen: integraatiomerkinnän valikosta **Uudelleenmääritä**. Entiteettien tunnukset säilyvät, joten automaatiot ja kojelaudat toimivat edelleen.
+- Vianmääritystiedot voi ladata integraatiosivulta. Postinumeroa, pysäkkiä tai reittiä niissä ei ole.
+- README: vianetsintä, poisto-ohje ja linkki ongelmista ilmoittamiseen.
+- Asennus, pysäkin vaihto, asetukset, sensorit ja kortin lataus testataan nyt Home Assistantissa. Tarpeeton `strings.json` poistettu.
+
 ## 1.1.1 – 2026-12-16
 
 - Releasen mukana on nyt `jatskiauto.zip`, josta Marketplace asentaa integraation. Näin Marketplacen latausmäärä päivittyy. Kojelautakortti on paketissa mukana. Ei toiminnallisia muutoksia.

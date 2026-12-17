@@ -16,6 +16,19 @@
         "description": "Postinumeron {postal_code} reitin pysäkit.",
         "data": {
           "stop_name": "Pysäkki"
+        },
+        "data_description": {
+          "stop_name": "Pysäkki, jonka käyntiajat näytetään."
+        }
+      },
+      "reconfigure": {
+        "title": "Vaihda pysäkki",
+        "description": "Syötä uuden pysäkin postinumero. Pysäkki valitaan seuraavassa vaiheessa. Entiteettien tunnukset säilyvät, joten automaatiot ja kojelaudat toimivat edelleen.",
+        "data": {
+          "postal_code": "Postinumero"
+        },
+        "data_description": {
+          "postal_code": "Viisi numeroa, esim. 11710."
         }
       }
     },
@@ -26,7 +39,8 @@
       "invalid_response": "Reitti haettiin, mutta sitä ei saatu luettua. Katso tarkemmat tiedot Home Assistantin lokista."
     },
     "abort": {
-      "already_configured": "Tämä pysäkki on jo lisätty."
+      "already_configured": "Tämä pysäkki on jo lisätty.",
+      "reconfigure_successful": "Pysäkki vaihdettiin."
     }
   },
   "options": {

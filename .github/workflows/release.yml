@@ -55,7 +55,7 @@ jobs:
       - uses: actions/setup-python@v5
         if: steps.version.outputs.publish == 'true'
         with:
-          python-version: "3.13"
+          python-version: "3.14"
 
       - uses: actions/setup-node@v4
         if: steps.version.outputs.publish == 'true'
@@ -66,6 +66,8 @@ jobs:
         if: steps.version.outputs.publish == 'true'
         run: |
           pip install -r requirements_test.txt
+          FRONTEND=$(python -c "import json, pathlib, homeassistant.components.frontend as f; print(json.loads((pathlib.Path(f.__file__).parent / 'manifest.json').read_text())['requirements'][0])")
+          pip install "$FRONTEND"
           pytest -q
           node --test tests/card.test.mjs
 
