@@ -16,6 +16,19 @@
         "description": "Stops on the route for postal code {postal_code}.",
         "data": {
           "stop_name": "Stop"
+        },
+        "data_description": {
+          "stop_name": "The stop whose visit times are shown."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the stop",
+        "description": "Enter the postal code of the new stop. You choose the stop in the next step. The entity IDs stay the same, so automations and dashboards keep working.",
+        "data": {
+          "postal_code": "Postal code"
+        },
+        "data_description": {
+          "postal_code": "Five digits, for example 11710."
         }
       }
     },
@@ -26,7 +39,8 @@
       "invalid_response": "The route was downloaded but could not be read. See the Home Assistant log for details."
     },
     "abort": {
-      "already_configured": "This stop is already configured."
+      "already_configured": "This stop is already configured.",
+      "reconfigure_successful": "The stop was changed."
     }
   },
   "options": {

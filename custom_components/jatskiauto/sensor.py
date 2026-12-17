@@ -15,6 +15,9 @@ from .const import DOMAIN
 from .coordinator import JatskiautoConfigEntry, JatskiautoCoordinator, StopSchedule
 from .parser import format_visit
 
+# The coordinator fetches the data for all entities.
+PARALLEL_UPDATES = 0
+
 
 async def async_setup_entry(
     hass: HomeAssistant,

@@ -1,7 +1,6 @@
 """Test helpers.
 
-The parser is loaded straight from its file so the tests do not need
-Home Assistant installed.
+The parser is also loaded straight from its file, to test it on its own.
 """
 
 from __future__ import annotations
@@ -78,3 +77,23 @@ def sample_pdf(sample_text: str) -> bytes:
     for line in sample_text.splitlines():
         pdf.cell(0, 6, line, new_x="LMARGIN", new_y="NEXT")
     return bytes(pdf.output())
+
+
+@pytest.fixture(autouse=True)
+def auto_enable_custom_integrations(enable_custom_integrations):
+    """Let Home Assistant load the integration from custom_components."""
+
+
+@pytest.fixture
+def route_url() -> str:
+    """Address of the route PDF for postal code 11710."""
+    return "https://www.jatskiauto.com/reitti/11710"
+
+
+@pytest.fixture
+def mock_route(aioclient_mock, route_url: str, sample_pdf: bytes):
+    """Serve the synthetic PDF as the route of 11710 and 11100."""
+    headers = {"Content-Type": "application/pdf"}
+    for url in (route_url, "https://www.jatskiauto.com/reitti/11100"):
+        aioclient_mock.get(url, content=sample_pdf, headers=headers)
+    return aioclient_mock
