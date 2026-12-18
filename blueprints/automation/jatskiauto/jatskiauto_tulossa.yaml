@@ -1,0 +1,75 @@
+blueprint:
+  name: Jätskiauto tulossa
+  description: >-
+    Lähettää puhelimeen ilmoituksen valittu aika ennen kuin jäätelöauto tulee pysäkille,
+    esimerkiksi "Eprantie 2 klo 16:05".
+
+
+    Sends a phone notification before the ice cream truck arrives at your stop (in Finnish).
+  domain: automation
+  author: PilcQ
+  source_url: https://github.com/PilcQ/ha-jatskiauto/blob/main/blueprints/automation/jatskiauto/jatskiauto_tulossa.yaml
+  homeassistant:
+    min_version: "2024.12.0"
+  input:
+    visit_sensor:
+      name: Seuraava käynti
+      description: Jätskiauto-integraation sensori "Seuraava käynti".
+      selector:
+        entity:
+          filter:
+            - integration: jatskiauto
+              domain: sensor
+              device_class: timestamp
+    notify_device:
+      name: Puhelin / Phone
+      description: Laite, jossa on Home Assistant -sovellus. / The device with the Home Assistant app.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    before:
+      name: Kuinka paljon ennen
+      default: "-00:15:00"
+      selector:
+        select:
+          options:
+            - label: 5 minuuttia
+              value: "-00:05:00"
+            - label: 10 minuuttia
+              value: "-00:10:00"
+            - label: 15 minuuttia
+              value: "-00:15:00"
+            - label: 30 minuuttia
+              value: "-00:30:00"
+            - label: 1 tunti
+              value: "-01:00:00"
+            - label: 3 tuntia
+              value: "-03:00:00"
+            - label: 1 vuorokausi
+              value: "-24:00:00"
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  # Ajastus seuraa sensoria: kun käynti vaihtuu, myös ilmoituksen aika vaihtuu.
+  - trigger: time
+    at:
+      entity_id: !input visit_sensor
+      offset: !input before
+
+variables:
+  visit_sensor: !input visit_sensor
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: 🍦 Jätskiauto tulossa!
+    message: >-
+      {% set visit = states(visit_sensor) | as_datetime | as_local %}
+      {{ state_attr(visit_sensor, 'next_1_stop') or state_attr(visit_sensor, 'stop_name') }}
+      {{ visit.strftime('%-d.%-m.') ~ ' ' if visit.date() != now().date() }}klo {{ visit.strftime('%H:%M') }}
+    data:
+      tag: jatskiauto
