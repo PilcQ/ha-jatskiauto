@@ -124,9 +124,18 @@ entities:
 | `show_image` | `true` | Näytä auton kuva |
 | `show_next` | `true` | Näytä alarivi (sitä seuraava käynti tai tauon lisätieto) |
 
-## Esimerkkiautomaatio
+## Ilmoitus ennen auton tuloa
 
-Ilmoitus puhelimeen 15 minuuttia ennen kuin auto saapuu:
+Blueprint lähettää puhelimeen ilmoituksen valittu aika ennen kuin auto tulee pysäkillesi, oletuksena 15 minuuttia ennen.
+
+[![Tuo blueprint Home Assistantiin](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FPilcQ%2Fha-jatskiauto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fjatskiauto%2Fjatskiauto_tulossa.yaml)
+
+Tuo blueprint, valitse **Luo automaatio**, valitse pysäkkisi **Seuraava käynti** -sensori ja puhelin, ja tallenna.
+Blueprint: [`jatskiauto_tulossa.yaml`](blueprints/automation/jatskiauto/jatskiauto_tulossa.yaml)
+
+### Oma automaatio
+
+Sama YAML-muodossa, jos haluat muokata sitä itse:
 
 ```yaml
 automation:
