@@ -1,5 +1,10 @@
 # Muutosloki
 
+## 1.2.1 – 2026-12-18
+
+- Uusi blueprint: ilmoitus puhelimeen valittu aika ennen kuin auto tulee pysäkille. Sen saa käyttöön README:n tuontipainikkeesta ilman YAML:ia.
+- Integraatio toimii kuten ennenkin.
+
 ## 1.2.0 – 2026-12-17
 
 - Pysäkin ja postinumeron voi vaihtaa lisäämättä integraatiota uudelleen: integraatiomerkinnän valikosta **Uudelleenmääritä**. Entiteettien tunnukset säilyvät, joten automaatiot ja kojelaudat toimivat edelleen.
