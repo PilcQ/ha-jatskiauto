@@ -197,6 +197,38 @@ automation:
             klo {{ state_attr('sensor.jatskiauto_eprantie_2_seuraava_kaynti', 'next_1_time') }}.
 ```
 
+## Ilmoitus auton tulopäivän aamuna
+
+Toinen blueprint lähettää puhelimeen ilmoituksen valittuun aikaan, oletuksena klo 8.00, vain niinä päivinä, joina auto tulee pysäkillesi. Ilmoituksessa on pysäkki ja kellonaika, esimerkiksi "Eprantie 2 klo 16:05".
+
+[![Tuo blueprint Home Assistantiin](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FPilcQ%2Fha-jatskiauto%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fjatskiauto%2Fjatskiauto_tanaan.yaml)
+
+Tuo blueprint, valitse **Luo automaatio**, valitse pysäkkisi **Aikataulu**-kalenteri, puhelin ja kellonaika, ja tallenna. Tarvitset integraation version 1.4.0 tai uudemman.
+Blueprint: [`jatskiauto_tanaan.yaml`](blueprints/automation/jatskiauto/jatskiauto_tanaan.yaml)
+
+Voit käyttää molempia blueprinteja yhtä aikaa. Myöhempi ilmoitus korvaa puhelimessa aamun ilmoituksen.
+
+Sama YAML-muodossa, jos haluat muokata sitä itse:
+
+```yaml
+automation:
+  - alias: "Jätskiauto tulee tänään"
+    triggers:
+      - trigger: time
+        at: "08:00:00"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.jatskiauto_eprantie_2_tulossa_tanaan
+        state: "on"
+    actions:
+      - action: notify.mobile_app_puhelin
+        data:
+          title: "🍦 Jätskiauto tulee tänään!"
+          message: >-
+            {{ state_attr('calendar.jatskiauto_eprantie_2_aikataulu', 'location') }}
+            klo {{ (state_attr('calendar.jatskiauto_eprantie_2_aikataulu', 'start_time') | as_datetime).strftime('%H:%M') }}
+```
+
 ## Vianetsintä
 
 | Ongelma | Mitä tehdä |
