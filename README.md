@@ -26,7 +26,7 @@ Näyttää, milloin Jätskiauto seuraavan kerran pysähtyy valitsemallasi pysäk
 
 1. Hakee postinumerosi reitti-PDF:n osoitteesta `https://www.jatskiauto.com/reitti/{postinumero}`.
 2. Lukee PDF:stä reitit, käyntipäivät ja pysäkkien kellonajat.
-3. Luo valitsemallesi pysäkille kaksi sensoria: seuraavan käynnin aikaleiman ja luettavan tilannetekstin.
+3. Luo valitsemallesi pysäkille sensorit (seuraavan käynnin aikaleima ja luettava tilanneteksti), kalenterin kauden käynneistä sekä binäärisensorit **Tulossa tänään** ja **Saapuu pian**.
 4. Jos auto ei liikennöi pysäkillä kuluvana kuukautena, päivän ja kellonajan sijasta kerrotaan "Ei liikennöi tässä kuussa".
 5. Tuo kojelaudalle valmiin [Jätskiauto-kortin](#kortti).
 
@@ -88,6 +88,46 @@ Aikaleimasensorin attribuutit:
 | `next_1_route`, `next_2_route` | `REITTI 12` |
 
 Pysäkki haetaan ensin tarkalla nimellä ja sitten osittaisella osumalla. Pysäkkilistassa näkyvät vain reitit, joiden otsikossa on syöttämäsi postinumero. Kauden vuosi luetaan PDF:n ensimmäiseltä riviltä (esim. `ESJ141_2026`); jos sitä ei löydy, vuosi päätellään (lähin ±6 kk päähän tästä päivästä).
+
+### Kalenteri ja binäärisensorit
+
+| Entiteetti | Tila |
+|---|---|
+| `calendar.jatskiauto_<pysäkki>_aikataulu` | Kaikki PDF:n käynnit pysäkillä. Päällä käynnin ajan. |
+| `binary_sensor.jatskiauto_<pysäkki>_tulossa_tanaan` | Päällä keskiyöstä päivän viimeisen käynnin loppuun. |
+| `binary_sensor.jatskiauto_<pysäkki>_saapuu_pian` | Päällä 30 minuuttia ennen käyntiä ja käynnin ajan. |
+
+PDF:ssä on vain käynnin alkamisaika, joten käynnin oletetaan kestävän 15 minuuttia. Binäärisensorit vaihtuvat ajallaan päivitysvälistä riippumatta. Ne perustuvat aikatauluun, eivät auton todelliseen sijaintiin.
+
+Uudet entiteetit tulevat nykyisille pysäkeille, kun päivität integraation versioon 1.4.0 ja käynnistät Home Assistantin uudelleen. Pysäkkiä ei tarvitse lisätä uudelleen.
+
+#### Kalenterin käyttö
+
+Käynnit näkyvät Home Assistantin sivupalkin **Kalenteri**-näkymässä. Valitse siellä pysäkkisi **Aikataulu**-kalenteri. Kalenteria voi vain lukea, eikä siihen voi lisätä omia tapahtumia.
+
+Kalenterin saa myös kojelaudalle: **Muokkaa → Lisää kortti → Kalenteri**, tai YAML-muodossa:
+
+```yaml
+type: calendar
+initial_view: dayGridMonth
+entities:
+  - calendar.jatskiauto_eprantie_2_aikataulu
+```
+
+#### Binäärisensorien käyttö
+
+Binäärisensoreita voi käyttää automaatioiden laukaisimina ja ehtoina sekä kojelaudan korttien näkyvyysehtoina. Tämä kortti näkyy vain, kun auto on tulossa puolen tunnin sisällä tai on pysäkillä:
+
+```yaml
+type: tile
+entity: binary_sensor.jatskiauto_eprantie_2_saapuu_pian
+visibility:
+  - condition: state
+    entity: binary_sensor.jatskiauto_eprantie_2_saapuu_pian
+    state: "on"
+```
+
+Vaihda esimerkkeihin oman pysäkkisi entiteetit. Tunnukset löytyvät kohdasta **Asetukset → Laitteet ja palvelut → Jätskiauto**. Jos Home Assistantin kieli on englanti, tunnusten loput ovat `schedule`, `coming_today` ja `arriving_soon`.
 
 ## Kortti
 
@@ -164,6 +204,8 @@ automation:
 | "Reitin haku epäonnistui" | Tarkista verkkoyhteys ja se, että `https://www.jatskiauto.com/reitti/{postinumero}` avautuu selaimessa. |
 | "Reitti haettiin, mutta sitä ei saatu luettua" | PDF:n muoto on voinut muuttua. [Ilmoita ongelmasta](https://github.com/PilcQ/ha-jatskiauto/issues). |
 | Seuraava käynti on "Tuntematon" | Auto ei liikennöi pysäkillä kuluvana kuukautena. Tämä on normaalia kauden ulkopuolella. |
+| Kalenteri on tyhjä | Kausi on ohi, eikä uuden kauden reittiä ole vielä julkaistu. Käynnit tulevat kalenteriin, kun uusi PDF on haettu. |
+| Kalenteri tai binäärisensorit puuttuvat päivityksen jälkeen | Käynnistä Home Assistant uudelleen ja tarkista, että integraation versio on vähintään 1.4.0. |
 | Kortti ei näy, tai siinä on vanha kuva | Päivitä selain tyhjentäen välimuisti (Ctrl+F5) tai käynnistä mobiilisovellus uudelleen. |
 
 Vianmääritystiedot saa integraatiomerkinnän valikosta (⋮) kohdasta **Lataa diagnostiikka**. Postinumeroa, pysäkkiä tai reittiä niissä ei ole, mutta tulevat käyntiajat ovat.

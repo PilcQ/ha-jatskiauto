@@ -57,6 +57,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "coming_today": {
+        "name": "Tulossa tänään"
+      },
+      "arriving_soon": {
+        "name": "Saapuu pian"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Aikataulu"
+      }
+    },
     "sensor": {
       "next_visit": {
         "name": "Seuraava käynti"

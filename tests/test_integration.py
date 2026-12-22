@@ -50,7 +50,7 @@ def entity_ids(hass, entry) -> dict[str, str]:
     return {
         key: entity.entity_id
         for entity in entities
-        for key in ("next_visit", "status")
+        for key in ("next_visit", "status", "schedule", "coming_today", "arriving_soon")
         if entity.unique_id == f"{entry.unique_id}_{key}"
     }
 
@@ -181,9 +181,9 @@ async def test_reconfigure_keeps_entities(hass, mock_route):
     assert entry.title == "Koivukuja 3 (11100)"
     assert entry.unique_id == "11100_Koivukuja 3"
     assert dict(entry.data) == {"postal_code": "11100", "stop_name": "Koivukuja 3"}
-    # The same two entities and the same device, now showing the new stop
+    # The same entities and the same device, now showing the new stop
     assert entity_ids(hass, entry) == ids
-    assert len(er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)) == 2
+    assert len(er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)) == 5
     (moved,) = dr.async_entries_for_config_entry(devices, entry.entry_id)
     assert moved.id == device.id
     assert moved.name == "Jätskiauto Koivukuja 3"
@@ -196,7 +196,7 @@ async def test_reconfigure_same_stop(hass, mock_route):
     result = await configure(hass, flow, stop_name="Eprantie 2")
     await hass.async_block_till_done()
     assert result["reason"] == "reconfigure_successful"
-    assert len(entity_ids(hass, entry)) == 2
+    assert len(entity_ids(hass, entry)) == 5
 
 
 async def test_reconfigure_to_configured_stop(hass, mock_route):
@@ -206,7 +206,7 @@ async def test_reconfigure_to_configured_stop(hass, mock_route):
     result = await configure(hass, flow, stop_name="Turvetie 7")
     assert result["reason"] == "already_configured"
     assert entry.unique_id == "11710_Eprantie 2"
-    assert len(entity_ids(hass, entry)) == 2
+    assert len(entity_ids(hass, entry)) == 5
 
 
 async def test_options_flow(hass, mock_route):

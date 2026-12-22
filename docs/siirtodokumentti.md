@@ -23,10 +23,13 @@ Repo: https://github.com/PilcQ/ha-jatskiauto
 | `__init__.py` | `async_setup_entry` / `async_unload_entry`, coordinator `entry.runtime_data`:ssa |
 | `const.py` | domain, conf-avaimet, päivitysvälin oletus ja rajat, reitti-URL |
 | `api.py` | PDF:n haku (HA:n aiohttp-sessio) ja tekstiksi purku executorissa |
-| `parser.py` | puhdas Python: `parse_schedule_text()`, `list_stops()`, `match_stops()`, `infer_date()`, `get_next_stops()`, `operates_in_month()`, `format_visit()` |
+| `parser.py` | puhdas Python: `parse_schedule_text()`, `list_stops()`, `match_stops()`, `infer_date()`, `get_visits()`, `get_next_stops()`, `operates_in_month()`, `format_visit()` |
 | `coordinator.py` | `DataUpdateCoordinator`, päivitysväli optioista |
 | `config_flow.py` | config flow (user → stop, reconfigure → stop) ja options flow |
 | `diagnostics.py` | vianmääritystiedot ilman postinumeroa, pysäkkiä ja reittiä |
+| `entity.py` | entiteettien yhteinen pohja: laite, unique_id, attribuutio |
+| `calendar.py` | kalenteri ("Aikataulu"): kaikki kauden käynnit, kesto 15 min |
+| `binary_sensor.py` | "Tulossa tänään" ja "Saapuu pian"; oma ajastin seuraavaan tilanvaihtoon |
 | `sensor.py` | aikaleimasensori ("Seuraava käynti") ja tekstisensori ("Tilanne") |
 | `frontend/jatskiauto-card.js` | kojelautakortti; `__init__.py` (`async_setup`) tarjoilee ja lataa sen osoitteesta `/jatskiauto/jatskiauto-card.js?v=<versio>` |
 | `frontend/images/*.webp` | kortin kuvat: `tanaan`, `tulossa` ja `talvitauko` (1000 × 500 px), osoitteessa `/jatskiauto/images/` |

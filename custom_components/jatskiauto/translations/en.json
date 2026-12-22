@@ -57,6 +57,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "coming_today": {
+        "name": "Coming today"
+      },
+      "arriving_soon": {
+        "name": "Arriving soon"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Schedule"
+      }
+    },
     "sensor": {
       "next_visit": {
         "name": "Next visit"

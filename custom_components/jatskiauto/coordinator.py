@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
 
 from homeassistant.config_entries import ConfigEntry
@@ -19,8 +19,9 @@ from .const import (
     DEFAULT_SCAN_INTERVAL_HOURS,
     DOMAIN,
     NEXT_STOP_COUNT,
+    VISIT_DURATION,
 )
-from .parser import Visit, get_next_stops, operates_in_month
+from .parser import Visit, get_next_stops, get_visits, operates_in_month
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -33,6 +34,18 @@ class StopSchedule:
 
     visits: list[Visit]
     operating_this_month: bool
+    all_visits: list[Visit]
+
+    def current_or_next(self, now: datetime) -> Visit | None:
+        """Return the visit going on at ``now``, or the next one.
+
+        ``visits`` is fixed when the route is fetched, up to 48 hours ago, and
+        leaves out a visit that has already started. This follows the clock.
+        """
+        return next(
+            (visit for visit in self.all_visits if now < visit.when + VISIT_DURATION),
+            None,
+        )
 
 
 class JatskiautoCoordinator(DataUpdateCoordinator[StopSchedule]):
@@ -60,13 +73,15 @@ class JatskiautoCoordinator(DataUpdateCoordinator[StopSchedule]):
             raise UpdateFailed(str(err)) from err
 
         now = dt_util.now()
+        tz = dt_util.get_default_time_zone()
         return StopSchedule(
             visits=get_next_stops(
                 routes,
                 self.stop_name,
                 now,
                 count=NEXT_STOP_COUNT,
-                tz=dt_util.get_default_time_zone(),
+                tz=tz,
             ),
             operating_this_month=operates_in_month(routes, self.stop_name, now.date()),
+            all_visits=get_visits(routes, self.stop_name, now.date(), tz),
         )

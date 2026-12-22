@@ -1,5 +1,13 @@
 # Muutosloki
 
+## 1.4.0 – 2026-12-22
+
+- Uusi kalenteri **Aikataulu**: kaikki PDF:n käynnit pysäkillä. Käynnin oletetaan kestävän 15 minuuttia, koska PDF:ssä on vain alkamisaika.
+- Uudet binäärisensorit: **Tulossa tänään** on päällä keskiyöstä päivän viimeisen käynnin loppuun ja **Saapuu pian** 30 minuuttia ennen käyntiä ja käynnin ajan. Ne vaihtuvat ajallaan päivitysvälistä riippumatta.
+- Uudet entiteetit tulevat nykyisille pysäkeille päivityksen jälkeen, eikä integraatiota tarvitse lisätä uudelleen.
+- README: ohjeet kalenterin ja binäärisensorien käyttöön.
+- Nykyiset sensorit, kortti ja blueprint toimivat kuten ennenkin.
+
 ## 1.3.1 – 2026-12-22
 
 - Uusi kuvake, joka on samaa tyyliä kuin kortin kuvat.

@@ -173,15 +173,10 @@ def infer_date(day: int, month: int, today: date) -> date | None:
     return best
 
 
-def get_next_stops(
-    routes: list[Route],
-    stop_name: str,
-    now: datetime,
-    count: int = 2,
-    tz: tzinfo | None = None,
+def get_visits(
+    routes: list[Route], stop_name: str, today: date, tz: tzinfo | None
 ) -> list[Visit]:
-    """Return the next ``count`` visits at the stop, soonest first."""
-    tz = tz or now.tzinfo
+    """Return every visit at the stop, past ones included, soonest first."""
     matches = match_stops(routes, stop_name)
     if not matches:
         return []
@@ -192,14 +187,25 @@ def get_next_stops(
             if _normalize(name) not in matches:
                 continue
             for day, month in route.dates:
-                visit_date = route_date(route, day, month, now.date())
+                visit_date = route_date(route, day, month, today)
                 if visit_date is None:
                     continue
                 when = datetime.combine(visit_date, stop_time, tzinfo=tz)
-                if when >= now:
-                    visits.add(Visit(when=when, stop=name, route=route.name))
+                visits.add(Visit(when=when, stop=name, route=route.name))
 
-    return sorted(visits, key=lambda visit: visit.when)[:count]
+    return sorted(visits, key=lambda visit: visit.when)
+
+
+def get_next_stops(
+    routes: list[Route],
+    stop_name: str,
+    now: datetime,
+    count: int = 2,
+    tz: tzinfo | None = None,
+) -> list[Visit]:
+    """Return the next ``count`` visits at the stop, soonest first."""
+    visits = get_visits(routes, stop_name, now.date(), tz or now.tzinfo)
+    return [visit for visit in visits if visit.when >= now][:count]
 
 
 def operates_in_month(routes: list[Route], stop_name: str, today: date) -> bool:

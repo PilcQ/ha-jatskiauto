@@ -15,7 +15,7 @@ from homeassistant.loader import async_get_integration
 from .const import CARD_FILENAME, CARD_URL, DOMAIN, IMAGES_URL
 from .coordinator import JatskiautoConfigEntry, JatskiautoCoordinator
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
