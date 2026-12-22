@@ -95,8 +95,10 @@ Integraation mukana tulee kojelautakortti, jonka kuva ja tekstit muuttuvat tilan
 
 | Tänään | Tulossa | Talvitauolla |
 |:---:|:---:|:---:|
-| <img src="https://raw.githubusercontent.com/PilcQ/ha-jatskiauto/main/docs/images/kortti-tanaan.png" alt="Kortti, kun auto tulee tänään: Tänään 15:35, saapuu 45 min päästä" width="240"> | <img src="https://raw.githubusercontent.com/PilcQ/ha-jatskiauto/main/docs/images/kortti-tulossa.png" alt="Kortti, kun auto tulee myöhemmin: 6 päivän päästä, ke 14.4. klo 15:35" width="240"> | <img src="https://raw.githubusercontent.com/PilcQ/ha-jatskiauto/main/docs/images/kortti-talvitauko.png" alt="Kortti talvella: Talvitauolla, ei liikennöi tässä kuussa" width="240"> |
-| Auto tulee tänään. Kortti näyttää kellonajan ja laskee minuutteja saapumiseen. Viimeisen puolen tunnin ajan kortilla on korostusreunus. | Auto tulee myöhemmin. Kortti näyttää, montako päivää käyntiin on, sekä päivän ja kellonajan. Alarivillä on sitä seuraava käynti. | Auto ei liikennöi pysäkillä tässä kuussa. Jos seuraava käynti on jo tiedossa, alarivillä lukee, milloin liikennöinti jatkuu. |
+| <img src="https://raw.githubusercontent.com/PilcQ/ha-jatskiauto/main/docs/images/kortti-tanaan.png" alt="Vaaleanpunainen jäätelöauto ja nuotteja. Tänään 15:35, saapuu 45 min päästä" width="240"> | <img src="https://raw.githubusercontent.com/PilcQ/ha-jatskiauto/main/docs/images/kortti-tulossa.png" alt="Sininen jäätelöauto ja reitti karttamerkille. 6 päivän päästä, ke 14.4. klo 15:35" width="240"> | <img src="https://raw.githubusercontent.com/PilcQ/ha-jatskiauto/main/docs/images/kortti-talvitauko.png" alt="Luminen, nukkuva jäätelöauto. Talvitauolla, ei liikennöi tässä kuussa" width="240"> |
+| Vaaleanpunainen auto soittaa tunnusmusiikkia: auto tulee tänään. Kortti näyttää kellonajan ja laskee minuutteja saapumiseen. Viimeisen puolen tunnin ajan kortilla on korostusreunus. | Sininen auto on matkalla: seuraava käynti on tiedossa. Kortti näyttää, montako päivää käyntiin on, sekä päivän ja kellonajan. Alarivillä on sitä seuraava käynti. | Auto nukkuu lumen alla: se ei liikennöi pysäkillä tässä kuussa (loka–maaliskuu). Jos seuraava käynti on jo tiedossa, alarivillä lukee, milloin liikennöinti jatkuu. |
+
+Jos aikataulua ei saada haettua, tai auto on tauolla tai käynnit loppuvat huhti–syyskuussa, kuva on harmaa. Kuvat tulevat integraation mukana, eikä niitä haeta verkosta.
 
 Kuvien ajat ovat esimerkkejä. Laskuri perustuu aikatauluun, ei auton todelliseen sijaintiin, joten auto voi tulla etuajassa tai myöhässä.
 
@@ -121,7 +123,7 @@ entities:
 | `entities` | – | Yksi tai useampi **Seuraava käynti** -sensori. Oma nimi pysäkille (vain YAML): `- entity: sensor...` ja `name: Koti`. |
 | `title` | – | Kortin otsikko |
 | `highlight_minutes` | `30` | Kuinka monta minuuttia ennen saapumista kortti korostetaan |
-| `show_image` | `true` | Näytä auton kuva |
+| `show_image` | `true` | Näytä tilanteen mukaan vaihtuva kuva |
 | `show_next` | `true` | Näytä alarivi (sitä seuraava käynti tai tauon lisätieto) |
 
 ## Ilmoitus ennen auton tuloa
@@ -162,7 +164,7 @@ automation:
 | "Reitin haku epäonnistui" | Tarkista verkkoyhteys ja se, että `https://www.jatskiauto.com/reitti/{postinumero}` avautuu selaimessa. |
 | "Reitti haettiin, mutta sitä ei saatu luettua" | PDF:n muoto on voinut muuttua. [Ilmoita ongelmasta](https://github.com/PilcQ/ha-jatskiauto/issues). |
 | Seuraava käynti on "Tuntematon" | Auto ei liikennöi pysäkillä kuluvana kuukautena. Tämä on normaalia kauden ulkopuolella. |
-| Kortti ei näy | Päivitä selain tyhjentäen välimuisti (Ctrl+F5) tai käynnistä mobiilisovellus uudelleen. |
+| Kortti ei näy, tai siinä on vanha kuva | Päivitä selain tyhjentäen välimuisti (Ctrl+F5) tai käynnistä mobiilisovellus uudelleen. |
 
 Vianmääritystiedot saa integraatiomerkinnän valikosta (⋮) kohdasta **Lataa diagnostiikka**. Postinumeroa, pysäkkiä tai reittiä niissä ei ole, mutta tulevat käyntiajat ovat.
 
