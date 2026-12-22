@@ -1,5 +1,10 @@
 # Muutosloki
 
+## 1.4.1 – 2026-12-22
+
+- Uusi blueprint: ilmoitus puhelimeen valittuun aikaan, esimerkiksi aamulla klo 8, niinä päivinä, joina auto tulee pysäkille. Sen saa käyttöön README:n tuontipainikkeesta.
+- Integraatio toimii kuten ennenkin.
+
 ## 1.4.0 – 2026-12-22
 
 - Uusi kalenteri **Aikataulu**: kaikki PDF:n käynnit pysäkillä. Käynnin oletetaan kestävän 15 minuuttia, koska PDF:ssä on vain alkamisaika.

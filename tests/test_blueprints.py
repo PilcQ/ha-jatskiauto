@@ -1,4 +1,4 @@
-"""The blueprint loads and notifies before the visit."""
+"""The blueprints load and notify at the right time."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from homeassistant.util.yaml import load_yaml_dict, substitute
 from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
     async_capture_events,
     async_fire_time_changed,
 )
@@ -98,3 +99,68 @@ async def test_day_before(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -
     )
     await move(hass, freezer, "2026-04-13T16:05:01+03:00")
     assert [e.data["message"] for e in events] == ["Eprantie 2 14.4. klo 16:05"]
+
+
+async def stop(hass: HomeAssistant) -> None:
+    """Turn the automation off, so that its daily timer ends."""
+    await hass.services.async_call("automation", "turn_off", {"entity_id": "all"}, blocking=True)
+
+
+async def test_morning_of_the_visit(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, mock_route, route_url: str
+) -> None:
+    """With the real calendar: only on visit days, and quiet while it is unavailable."""
+    await hass.config.async_set_time_zone("Europe/Helsinki")
+    await move(hass, freezer, "2026-04-13T07:00:00+03:00")
+    entry = MockConfigEntry(
+        domain="jatskiauto",
+        unique_id="11710_Eprantie 2",
+        data={"postal_code": "11710", "stop_name": "Eprantie 2"},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    (calendar,) = hass.states.async_entity_ids("calendar")
+    events = await start(hass, "jatskiauto_tanaan.yaml", visit_calendar=calendar)
+
+    await move(hass, freezer, "2026-04-13T08:00:01+03:00")  # no visit today
+    assert events == []
+    await move(hass, freezer, "2026-04-14T07:59:59+03:00")
+    assert events == []
+    await move(hass, freezer, "2026-04-14T08:00:01+03:00")
+    assert [e.data["message"] for e in events] == ["Eprantie 2 klo 16:05"]
+    # The visits are on two days in a row. The calendar has moved on by itself.
+    await move(hass, freezer, "2026-04-14T16:20:01+03:00")
+    await move(hass, freezer, "2026-04-15T08:00:01+03:00")
+    assert [e.data["message"] for e in events[1:]] == ["Eprantie 2 klo 17:30"]
+    await move(hass, freezer, "2026-04-16T08:00:01+03:00")
+    assert len(events) == 2
+
+    await move(hass, freezer, "2026-05-12T07:00:00+03:00")
+    mock_route.clear_requests()
+    mock_route.get(route_url, status=500)
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    await move(hass, freezer, "2026-05-12T08:00:01+03:00")  # a visit day, but no data
+    assert hass.states.get(calendar).state == "unavailable"
+    assert len(events) == 2
+    await stop(hass)
+
+
+@pytest.mark.parametrize(
+    ("notify_time", "count"), [("16:04:00", 1), ("16:10:00", 0), ("18:00:00", 0)]
+)
+async def test_no_notice_after_the_truck_has_come(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, notify_time: str, count: int
+) -> None:
+    """A late time does not announce a visit that has started."""
+    await hass.config.async_set_time_zone("Europe/Helsinki")
+    await move(hass, freezer, "2026-04-14T12:00:00+03:00")
+    attrs = {"start_time": "2026-04-14 16:05:00", "location": "Eprantie 2"}
+    hass.states.async_set("calendar.test", "off", attrs)
+    events = await start(
+        hass, "jatskiauto_tanaan.yaml", visit_calendar="calendar.test", notify_time=notify_time
+    )
+    await move(hass, freezer, f"2026-04-14T{notify_time[:-2]}01+03:00")
+    assert len(events) == count
+    await stop(hass)

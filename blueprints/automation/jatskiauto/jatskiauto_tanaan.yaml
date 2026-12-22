@@ -1,0 +1,69 @@
+blueprint:
+  name: Jätskiauto tulee tänään
+  description: >-
+    Lähettää puhelimeen ilmoituksen valittuun aikaan niinä päivinä, joina jäätelöauto
+    tulee pysäkille, esimerkiksi "Eprantie 2 klo 16:05".
+
+
+    Sends a phone notification at a chosen time on the days the ice cream truck visits
+    your stop (in Finnish).
+  domain: automation
+  author: PilcQ
+  source_url: https://github.com/PilcQ/ha-jatskiauto/blob/main/blueprints/automation/jatskiauto/jatskiauto_tanaan.yaml
+  homeassistant:
+    min_version: "2024.12.0"
+  input:
+    visit_calendar:
+      name: Aikataulu
+      description: >-
+        Jätskiauto-integraation kalenteri "Aikataulu" (versio 1.4.0 tai uudempi). /
+        The calendar "Schedule" of the Jätskiauto integration.
+      selector:
+        entity:
+          filter:
+            - integration: jatskiauto
+              domain: calendar
+    notify_device:
+      name: Puhelin / Phone
+      description: Laite, jossa on Home Assistant -sovellus. / The device with the Home Assistant app.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    notify_time:
+      name: Kellonaika / Time
+      description: >-
+        Milloin ilmoitus lähetetään. Valitse aika ennen auton tuloa. /
+        When to notify. Choose a time before the visit.
+      default: "08:00:00"
+      selector:
+        time:
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: time
+    at: !input notify_time
+
+variables:
+  visit_calendar: !input visit_calendar
+
+conditions:
+  # Kalenterissa on seuraava käynti. Jos sitä ei ole tai kalenteri ei ole käytettävissä, ilmoitusta ei lähetetä.
+  - condition: template
+    value_template: >-
+      {% set start = state_attr(visit_calendar, 'start_time') %}
+      {% set visit = (start | as_datetime | as_local) if start else none %}
+      {{ visit is not none and visit.date() == now().date() and visit > now() }}
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: 🍦 Jätskiauto tulee tänään!
+    message: >-
+      {{ state_attr(visit_calendar, 'location') }}
+      klo {{ (state_attr(visit_calendar, 'start_time') | as_datetime | as_local).strftime('%H:%M') }}
+    data:
+      tag: jatskiauto
