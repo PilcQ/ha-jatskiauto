@@ -136,7 +136,11 @@ async def test_morning_of_the_visit(
     await move(hass, freezer, "2026-04-16T08:00:01+03:00")
     assert len(events) == 2
 
+    # Stop on the day before: a timer missed in the jump goes off right after it.
+    await move(hass, freezer, "2026-05-11T09:00:00+03:00")
+    assert len(events) == 2
     await move(hass, freezer, "2026-05-12T07:00:00+03:00")
+    assert len(events) == 2
     mock_route.clear_requests()
     mock_route.get(route_url, status=500)
     await entry.runtime_data.async_refresh()
