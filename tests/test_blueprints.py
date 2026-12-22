@@ -19,6 +19,8 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
+from custom_components.jatskiauto.const import DOMAIN
+
 ROOT = Path(__file__).parents[1]
 FOLDER = ROOT / "blueprints/automation/jatskiauto"
 FILES = sorted(FOLDER.glob("*.yaml"))
@@ -113,7 +115,7 @@ async def test_morning_of_the_visit(
     await hass.config.async_set_time_zone("Europe/Helsinki")
     await move(hass, freezer, "2026-04-13T07:00:00+03:00")
     entry = MockConfigEntry(
-        domain="jatskiauto",
+        domain=DOMAIN,
         unique_id="11710_Eprantie 2",
         data={"postal_code": "11710", "stop_name": "Eprantie 2"},
     )
