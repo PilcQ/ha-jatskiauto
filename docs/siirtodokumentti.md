@@ -29,6 +29,7 @@ Repo: https://github.com/PilcQ/ha-jatskiauto
 | `diagnostics.py` | vianmääritystiedot ilman postinumeroa, pysäkkiä ja reittiä |
 | `sensor.py` | aikaleimasensori ("Seuraava käynti") ja tekstisensori ("Tilanne") |
 | `frontend/jatskiauto-card.js` | kojelautakortti; `__init__.py` (`async_setup`) tarjoilee ja lataa sen osoitteesta `/jatskiauto/jatskiauto-card.js?v=<versio>` |
+| `frontend/images/*.webp` | kortin kuvat: `tanaan`, `tulossa` ja `talvitauko` (1000 × 500 px), osoitteessa `/jatskiauto/images/` |
 | `manifest.json`, `translations/` | metatiedot ja käännökset |
 | `brand/icon.png`, `brand/icon@2x.png` | 256×256 ja 512×512 |
 

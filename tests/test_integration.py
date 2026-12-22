@@ -13,7 +13,7 @@ from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.jatskiauto.const import CARD_URL, DOMAIN
+from custom_components.jatskiauto.const import CARD_URL, DOMAIN, IMAGES_URL
 from custom_components.jatskiauto.diagnostics import async_get_config_entry_diagnostics
 
 IN_SEASON = "2026-04-10 09:00:00+00:00"
@@ -243,6 +243,10 @@ async def test_card_is_served(hass, hass_client_no_auth):
     response = await client.get(CARD_URL)
     assert response.status == 200
     assert "jatskiauto-card" in await response.text()
+    for name in ("tanaan", "tulossa", "talvitauko"):
+        response = await client.get(f"{IMAGES_URL}/{name}.webp")
+        assert response.status == 200
+        assert response.content_type == "image/webp"
 
 
 def test_translations_have_the_same_keys():

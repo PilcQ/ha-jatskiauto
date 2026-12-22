@@ -91,7 +91,7 @@ Pysäkki haetaan ensin tarkalla nimellä ja sitten osittaisella osumalla. Pysäk
 
 ## Kortti
 
-Integraation mukana tulee kojelautakortti, joka muuttuu tilanteen mukaan. Korttia ei tarvitse asentaa erikseen eikä lisätä kojelaudan resursseihin.
+Integraation mukana tulee kojelautakortti, jonka kuva ja tekstit muuttuvat tilanteen mukaan. Korttia ei tarvitse asentaa erikseen eikä lisätä kojelaudan resursseihin.
 
 | Tänään | Tulossa | Talvitauolla |
 |:---:|:---:|:---:|
