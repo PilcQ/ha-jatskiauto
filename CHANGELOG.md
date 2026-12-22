@@ -1,5 +1,10 @@
 # Muutosloki
 
+## 1.3.1 – 2026-12-22
+
+- Uusi kuvake, joka on samaa tyyliä kuin kortin kuvat.
+- Integraatio toimii kuten ennenkin.
+
 ## 1.3.0 – 2026-12-22
 
 - Kojelautakortissa on uudet kuvat: oma kuva, kun auto tulee tänään, kun seuraava käynti on tiedossa ja kun on talvitauko.
