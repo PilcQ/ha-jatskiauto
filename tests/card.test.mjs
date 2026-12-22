@@ -10,7 +10,7 @@ globalThis.customElements = { get: () => undefined, define: () => {} };
 const source = readFileSync(
   new URL("../custom_components/jatskiauto/frontend/jatskiauto-card.js", import.meta.url),
 );
-const { describeStop, daysBetween, normalizeEntities, sortStops, textsFor } = await import(
+const { describeStop, daysBetween, normalizeEntities, pictureFor, sortStops, textsFor } = await import(
   `data:text/javascript;base64,${source.toString("base64")}`
 );
 
@@ -117,4 +117,15 @@ test("config formats", () => {
     { entity: "sensor.a", name: "Koti" },
   ]);
   assert.throws(() => normalizeEntities({ entities: [{}] }));
+});
+
+test("picture follows the state", () => {
+  const empty = { operating_this_month: false, next_1_datetime: undefined, next_2_datetime: undefined };
+  const none = { ...empty, operating_this_month: true };
+  assert.equal(pictureFor(at("2027-04-14T14:50:00+03:00")), "tanaan");
+  assert.equal(pictureFor(at("2027-04-14T15:40:00+03:00")), "tanaan");
+  assert.equal(pictureFor(at("2027-04-13T12:00:00+03:00")), "tulossa");
+  assert.equal(pictureFor(at("2026-12-22T12:00:00+02:00", sensor(empty, "unknown"))), "talvitauko");
+  assert.equal(pictureFor(at("2026-10-30T12:00:00+02:00", sensor(none, "unknown"))), "talvitauko");
+  assert.equal(pictureFor(at("2027-07-01T12:00:00+03:00", sensor(empty, "unknown"))), "tulossa");
 });

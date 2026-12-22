@@ -12,7 +12,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from .const import CARD_FILENAME, CARD_URL, DOMAIN
+from .const import CARD_FILENAME, CARD_URL, DOMAIN, IMAGES_URL
 from .coordinator import JatskiautoConfigEntry, JatskiautoCoordinator
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
@@ -21,10 +21,13 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Serve the dashboard card and load it in the frontend."""
-    path = Path(__file__).parent / "frontend" / CARD_FILENAME
+    """Serve the dashboard card and its pictures, and load the card in the frontend."""
+    frontend = Path(__file__).parent / "frontend"
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(CARD_URL, str(path), cache_headers=True)]
+        [
+            StaticPathConfig(CARD_URL, str(frontend / CARD_FILENAME), cache_headers=True),
+            StaticPathConfig(IMAGES_URL, str(frontend / "images"), cache_headers=True),
+        ]
     )
     # The version in the URL makes browsers fetch the new card after an update.
     integration = await async_get_integration(hass, DOMAIN)

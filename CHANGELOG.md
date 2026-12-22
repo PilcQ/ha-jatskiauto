@@ -1,5 +1,12 @@
 # Muutosloki
 
+## 1.3.0 – 2026-12-22
+
+- Kojelautakortissa on uudet kuvat: oma kuva, kun auto tulee tänään, kun seuraava käynti on tiedossa ja kun on talvitauko.
+- Kuva täyttää nyt kortin koko leveyden. Kuvan voi edelleen piilottaa kortin asetuksista.
+- README: uudet kuvat ja selitykset kortin tiloista.
+- Sensorit ja asetukset toimivat kuten ennenkin.
+
 ## 1.2.1 – 2026-12-18
 
 - Uusi blueprint: ilmoitus puhelimeen valittu aika ennen kuin auto tulee pysäkille. Sen saa käyttöön README:n tuontipainikkeesta ilman YAML:ia.

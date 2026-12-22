@@ -2,7 +2,7 @@
  * Jätskiauto card for Home Assistant dashboards.
  *
  * Served and loaded by the jatskiauto integration, no separate install needed.
- * Unofficial community project. The truck drawing is original artwork.
+ * Unofficial community project. The pictures are in the images folder.
  */
 
 const CARD_TYPE = "jatskiauto-card";
@@ -157,9 +157,10 @@ export const describeStop = (stateObj, { now, timeZone, t, highlightMinutes }) =
     .filter((date) => now - date < AT_STOP_MINUTES * MINUTE);
   const [next, following] = visits;
 
+  const { month } = zonedDate(now, timeZone);
+  const winter = month >= 10 || month <= 3;
+
   if (attrs.operating_this_month === false) {
-    const month = zonedDate(now, timeZone).month;
-    const winter = month >= 10 || month <= 3;
     let footer = winter ? t.backInSpring : "";
     if (next) footer = t.continues(formatWhen(next, t, timeZone));
     return {
@@ -173,7 +174,7 @@ export const describeStop = (stateObj, { now, timeZone, t, highlightMinutes }) =
   }
 
   if (!next) {
-    return { ...base, kind: "none", headline: t.none, detail: t.noneDetail };
+    return { ...base, kind: "none", winter, headline: t.none, detail: t.noneDetail };
   }
 
   const time = formatTime(next, timeZone);
@@ -239,18 +240,18 @@ const isNextVisitSensor = (hass, entityId) =>
   hass.entities?.[entityId]?.platform === "jatskiauto" &&
   hass.states[entityId]?.attributes.device_class === "timestamp";
 
-const VAN = `
-<svg viewBox="0 0 130 76" aria-hidden="true">
-  <rect x="8" y="18" width="80" height="44" rx="5" fill="#FBEAF0" stroke="#993556"/>
-  <path d="M88 30h18l14 16v16H88z" fill="#ED93B1" stroke="#993556"/>
-  <path d="M94 35h10l9 11H94z" fill="#E6F1FB" stroke="#993556"/>
-  <rect x="20" y="28" width="36" height="17" rx="2" fill="#E6F1FB" stroke="#993556"/>
-  <path d="M16 22h44v6H16z" fill="#D4537E"/>
-  <path d="M66 38h14l-7 17z" fill="#EF9F27"/>
-  <circle cx="73" cy="34" r="7" fill="#D4537E"/>
-  <circle cx="30" cy="63" r="9" fill="#444"/><circle cx="30" cy="63" r="3.5" fill="#D1D1D1"/>
-  <circle cx="100" cy="63" r="9" fill="#444"/><circle cx="100" cy="63" r="3.5" fill="#D1D1D1"/>
-</svg>`;
+/** Picture for a stop: today, next visit known, or winter break. */
+export const pictureFor = ({ kind, winter }) => {
+  if (kind === "now" || kind === "today") return "tanaan";
+  return winter ? "talvitauko" : "tulossa";
+};
+
+// Keeps the ?v= of the card, so an update also refreshes the pictures.
+const pictureUrl = (name) => {
+  const url = new URL(`images/${name}.webp`, import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  return url.href;
+};
 
 const STYLE = `
   :host { display: block; height: 100%; }
@@ -258,12 +259,12 @@ const STYLE = `
     box-sizing: border-box; color: var(--primary-text-color); }
   ha-card.highlight { border-color: #d4537e; box-shadow: 0 0 0 2px #d4537e; }
   .title { padding: 12px 16px; font-size: 16px; font-weight: 500; }
-  .picture { display: flex; justify-content: center; align-items: flex-end; height: 92px;
-    flex: none; background: #b5d4f4; }
-  .picture svg { width: 130px; height: 76px; }
-  .today .picture, .now .picture { background: #f4c0d1; }
-  .paused .picture, .none .picture, .unavailable .picture { background: #d1d1d1; }
-  .paused .picture svg, .none .picture svg, .unavailable .picture svg { opacity: 0.5; }
+  .picture { display: block; width: 100%; aspect-ratio: 2 / 1; max-height: 280px;
+    object-fit: contain; flex: none; background: #d6e8f5; }
+  .picture.tanaan { background: #f9d6dc; }
+  .picture.talvitauko { background: linear-gradient(#eaeef3 88%, #fff 88%); }
+  .paused .picture.tulossa, .none .picture.tulossa, .unavailable .picture {
+    filter: grayscale(1); opacity: 0.6; }
   .hero, .row { cursor: pointer; }
   .hero:focus-visible, .row:focus-visible { outline: 2px solid var(--primary-color);
     outline-offset: -2px; }
@@ -416,9 +417,7 @@ class JatskiautoCard extends HTMLElement {
   _hero(stop) {
     const hero = element("div", `hero ${stop.kind}`);
     if (this._config.show_image) {
-      const picture = element("div", "picture");
-      picture.innerHTML = VAN;
-      hero.append(picture);
+      hero.append(this._picture(pictureFor(stop)));
     }
     const body = element("div", "body");
     body.append(
@@ -435,6 +434,17 @@ class JatskiautoCard extends HTMLElement {
       hero.append(footer);
     }
     return this._clickable(hero, stop.entity);
+  }
+
+  /** Reuses the element, so the countdown does not reload the picture. */
+  _picture(name) {
+    if (this._image?.dataset.name !== name) {
+      this._image = element("img", `picture ${name}`);
+      this._image.dataset.name = name;
+      this._image.alt = "";
+      this._image.src = pictureUrl(name);
+    }
+    return this._image;
   }
 
   _row(stop) {
