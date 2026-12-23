@@ -6,6 +6,7 @@ import test from "node:test";
 globalThis.HTMLElement = class {};
 globalThis.window = globalThis;
 globalThis.customElements = { get: () => undefined, define: () => {} };
+globalThis.document = { querySelector: () => null };
 
 const source = readFileSync(
   new URL("../custom_components/jatskiauto/frontend/jatskiauto-card.js", import.meta.url),
