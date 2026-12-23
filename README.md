@@ -22,6 +22,8 @@ Näyttää, milloin Jätskiauto seuraavan kerran pysähtyy valitsemallasi pysäk
 > reitti-PDF:stä, ja integraatio voi lakata toimimasta, jos PDF:n muoto muuttuu.
 > *This is a community project, not affiliated with or endorsed by Jätskiauto.*
 
+> 🌐 **Esittely kuvien kanssa:** [mitä integraatio tekee ja miten saat sen käyttöön](https://www.kulppalabs.fi/home-assistant/jatskiauto/) (Kulppa Labs)
+
 ## Mitä integraatio tekee
 
 1. Hakee postinumerosi reitti-PDF:n osoitteesta `https://www.jatskiauto.com/reitti/{postinumero}`.
@@ -274,6 +276,8 @@ Testit vaativat Python 3.14:n. Ne käyttävät synteettistä reittitekstiä ja -
 [MIT](LICENSE)
 
 ## Tue kehitystä / Support
+
+Lisää integraatioita ja puhelinsovelluksia: [Kulppa Labs](https://www.kulppalabs.fi/home-assistant/).
 
 Ongelmat ja toiveet: [GitHub Issues](https://github.com/PilcQ/ha-jatskiauto/issues). / *Problems and ideas: [GitHub Issues](https://github.com/PilcQ/ha-jatskiauto/issues).*
 

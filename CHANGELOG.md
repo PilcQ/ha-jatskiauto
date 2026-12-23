@@ -1,5 +1,10 @@
 # Muutosloki
 
+## 1.4.2 – 2026-12-23
+
+- README: linkki kuvalliseen esittelyyn [Kulppa Labsin sivuilla](https://www.kulppalabs.fi/home-assistant/jatskiauto/).
+- Integraatio itse toimii kuten ennen.
+
 ## 1.4.1 – 2026-12-22
 
 - Uusi blueprint: ilmoitus puhelimeen valittuun aikaan, esimerkiksi aamulla klo 8, niinä päivinä, joina auto tulee pysäkille. Sen saa käyttöön README:n tuontipainikkeesta.
