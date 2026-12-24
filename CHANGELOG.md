@@ -1,5 +1,9 @@
 # Muutosloki
 
+## 1.4.3 – 2026-12-23
+
+- Kortin tilalla saattoi näkyä virhe "Custom element doesn't exist", kun Home Assistant avattiin. Kortti odottaa nyt, että Home Assistant on valmis.
+
 ## 1.4.2 – 2026-12-23
 
 - README: linkki kuvalliseen esittelyyn [Kulppa Labsin sivuilla](https://www.kulppalabs.fi/home-assistant/jatskiauto/).

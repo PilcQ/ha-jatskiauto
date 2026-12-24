@@ -472,7 +472,8 @@ class JatskiautoCard extends HTMLElement {
   }
 }
 
-if (!customElements.get(CARD_TYPE)) {
+const registerCard = () => {
+  if (customElements.get(CARD_TYPE)) return;
   customElements.define(CARD_TYPE, JatskiautoCard);
   window.customCards = window.customCards || [];
   window.customCards.push({
@@ -482,4 +483,12 @@ if (!customElements.get(CARD_TYPE)) {
     preview: true,
     documentationURL: "https://github.com/PilcQ/ha-jatskiauto#kortti",
   });
+};
+
+// Home Assistant vaihtaa window.customElements-rekisterin omaansa käynnistyessään, ja sitä ennen
+// määritelty kortti katoaa ("Custom element doesn't exist"). Siksi kortti odottaa sovellusta.
+if (document.querySelector("home-assistant") && !customElements.get("home-assistant")) {
+  customElements.whenDefined("home-assistant").then(registerCard);
+} else {
+  registerCard();
 }
