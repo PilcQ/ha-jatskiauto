@@ -5,6 +5,10 @@ The parser is also loaded straight from its file, to test it on its own.
 
 from __future__ import annotations
 
+import asyncio
+import functools
+import importlib
+
 import importlib.util
 from pathlib import Path
 import sys
@@ -79,6 +83,18 @@ def sample_pdf(sample_text: str) -> bytes:
     return bytes(pdf.output())
 
 
+def _only_outside_event_loop(func, name):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return func(*args, **kwargs)
+        raise AssertionError(f"{name} ran in the event loop; use an executor job")
+
+    return wrapper
+
+
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations):
     """Let Home Assistant load the integration from custom_components."""
@@ -97,3 +113,11 @@ def mock_route(aioclient_mock, route_url: str, sample_pdf: bytes):
     for url in (route_url, "https://www.jatskiauto.com/reitti/11100"):
         aioclient_mock.get(url, content=sample_pdf, headers=headers)
     return aioclient_mock
+
+
+@pytest.fixture(autouse=True)
+def no_parsing_in_event_loop(monkeypatch):
+    """Fail every test in which a parser blocks the event loop."""
+    api = importlib.import_module("custom_components.jatskiauto.api")
+    for name in ("extract_pdf_text", "parse_schedule_text"):
+        monkeypatch.setattr(api, name, _only_outside_event_loop(getattr(api, name), name))
