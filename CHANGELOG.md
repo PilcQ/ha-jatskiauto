@@ -1,5 +1,12 @@
 # Muutosloki
 
+## 1.4.4 – 2026-12-29
+
+- Lokiin ja virheilmoituksiin ei enää kirjoiteta postinumeroa eikä reittikaavion tekstiä.
+- The log and error messages no longer contain your postal code or the route timetable text.
+
+[☕ Buy me a coffee](https://www.buymeacoffee.com/pilcq)
+
 ## 1.4.3 – 2026-12-23
 
 - Kortin tilalla saattoi näkyä virhe "Custom element doesn't exist", kun Home Assistant avattiin. Kortti odottaa nyt, että Home Assistant on valmis.

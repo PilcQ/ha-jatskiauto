@@ -261,3 +261,12 @@ def test_translations_have_the_same_keys():
         for language in ("en", "fi")
     )
     assert english == finnish
+
+
+@pytest.mark.parametrize("status", [200, 500])
+async def test_errors_hide_postal_code(hass, aioclient_mock, route_url, status, caplog):
+    aioclient_mock.get(route_url, status=status, content=b"not a pdf 11710")
+    flow = await configure(hass, await start_user_flow(hass), postal_code="11710")
+    assert flow["errors"] == {"base": "invalid_response"}
+    lines = [r.getMessage() for r in caplog.records if r.name.startswith("custom_components")]
+    assert lines and not any("11710" in line for line in lines)

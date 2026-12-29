@@ -45,7 +45,7 @@ async def async_fetch_pdf(hass: HomeAssistant, postal_code: str) -> bytes:
         async with session.get(url, timeout=REQUEST_TIMEOUT, headers=HEADERS) as resp:
             if resp.status != 200:
                 raise JatskiautoInvalidResponse(
-                    f"{url} answered HTTP {resp.status} ({resp.content_type})"
+                    f"The route address answered HTTP {resp.status} ({resp.content_type})"
                 )
             data = await resp.read()
             content_type = resp.content_type
@@ -53,14 +53,14 @@ async def async_fetch_pdf(hass: HomeAssistant, postal_code: str) -> bytes:
         raise
     except (aiohttp.ClientError, asyncio.TimeoutError) as err:
         raise JatskiautoConnectionError(
-            f"Could not fetch {url}: {type(err).__name__}: {err}"
-        ) from err
+            f"Could not fetch the route: {type(err).__name__}"
+        ) from None
 
     start = data.find(b"%PDF", 0, 1024)
     if start < 0:
         raise JatskiautoInvalidResponse(
-            f"{url} did not return a PDF (content type {content_type}, "
-            f"{len(data)} bytes, starts with {data[:80]!r})"
+            f"The route address did not return a PDF (content type {content_type}, "
+            f"{len(data)} bytes)"
         )
     return data[start:]
 
@@ -72,16 +72,14 @@ async def async_fetch_routes(hass: HomeAssistant, postal_code: str) -> list[Rout
         text = await hass.async_add_executor_job(extract_pdf_text, data)
     except Exception as err:  # noqa: BLE001 - pypdf raises many error types
         raise JatskiautoInvalidResponse(
-            f"Could not read the route PDF for {postal_code}: {type(err).__name__}: {err}"
-        ) from err
+            f"Could not read the route PDF: {type(err).__name__}"
+        ) from None
 
-    routes = parse_schedule_text(text)
+    routes = await hass.async_add_executor_job(parse_schedule_text, text)
     if not routes:
         _LOGGER.warning(
-            "No routes found in the PDF for %s. Start of extracted text: %r",
-            postal_code,
-            text[:1500],
+            "No routes found in the route PDF (%d characters of text)", len(text)
         )
     else:
-        _LOGGER.debug("Parsed %d routes for %s", len(routes), postal_code)
+        _LOGGER.debug("Parsed %d routes", len(routes))
     return routes
