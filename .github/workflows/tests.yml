@@ -19,6 +19,7 @@ jobs:
           FRONTEND=$(python -c "import json, pathlib, homeassistant.components.frontend as f; print(json.loads((pathlib.Path(f.__file__).parent / 'manifest.json').read_text())['requirements'][0])")
           pip install "$FRONTEND"
       - run: pytest -v
+      - uses: PilcQ/ha-shared/guard@main
 
   card:
     runs-on: ubuntu-latest
