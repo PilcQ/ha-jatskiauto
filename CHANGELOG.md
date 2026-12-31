@@ -1,5 +1,12 @@
 # Muutosloki
 
+## 1.4.6 – 2026-12-31
+
+- Kortti näyttää käynnin nyt 15 minuuttia alkamisajasta, kuten sensorit, kalenteri ja binäärisensorit. Aiemmin kortti siirtyi seuraavaan käyntiin jo 10 minuutin kohdalla.
+- *The card now shows a visit for 15 minutes after its start, like the sensors, the calendar and the binary sensors. It used to move on after 10 minutes.*
+
+[☕ Buy me a coffee](https://www.buymeacoffee.com/pilcq)
+
 ## 1.4.5 – 2026-12-31
 
 - Integraatio on nyt Home Assistantin Marketplacen oletuskatalogissa, joten sen löytää haulla **Jätskiauto**. README:n asennusohje on päivitetty.

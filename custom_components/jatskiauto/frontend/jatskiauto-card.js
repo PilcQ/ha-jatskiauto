@@ -8,7 +8,8 @@
 const CARD_TYPE = "jatskiauto-card";
 const MINUTE = 60 * 1000;
 // The truck counts as "at the stop" for this long after the scheduled time.
-const AT_STOP_MINUTES = 10;
+// Same as VISIT_DURATION in const.py.
+const AT_STOP_MINUTES = 15;
 const DEFAULT_HIGHLIGHT_MINUTES = 30;
 
 const TEXTS = {
