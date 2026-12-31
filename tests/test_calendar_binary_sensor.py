@@ -1,4 +1,4 @@
-"""Tests for the calendar and the binary sensors.
+"""Tests for the calendar, the binary sensors and the clock of the sensors.
 
 The stop "Eprantie 2" is visited on 17.3., 14.4., 12.5. and 9.6. at 16:05, and
 on 18.3. and 15.4. at 17:30, in Finnish time.
@@ -273,3 +273,43 @@ async def test_unavailable_when_the_fetch_fails(
     assert state(hass, "binary_sensor", "arriving_soon") == "unavailable"
     await move(hass, freezer, "2026-04-14T15:35:00+03:00")
     assert state(hass, "binary_sensor", "arriving_soon") == "unavailable"
+
+
+async def test_sensors_move_on_between_fetches(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, mock_route
+) -> None:
+    """A visit that has ended gives way to the next one without a new fetch."""
+    entry = await setup_at(hass, freezer, "2026-04-14T15:00:00+03:00")
+    entry.runtime_data.update_interval = None
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    calls = mock_route.call_count
+    next_visit = entity_id(hass, "sensor", "next_visit")
+    for when, start, text, following in (
+        ("2026-04-14T16:04:00+03:00", "2026-04-14T13:05", "14.04. klo 16:05", "2026-04-15"),
+        ("2026-04-14T16:19:59+03:00", "2026-04-14T13:05", "14.04. klo 16:05", "2026-04-15"),
+        ("2026-04-14T16:20:00+03:00", "2026-04-15T14:30", "15.04. klo 17:30", "2026-05-12"),
+        ("2026-04-15T17:45:00+03:00", "2026-05-12T13:05", "12.05. klo 16:05", "2026-06-09"),
+    ):
+        await move(hass, freezer, when)
+        visit = hass.states.get(next_visit)
+        assert visit.state == f"{start}:00+00:00", when
+        assert visit.attributes["summary"] == text
+        assert visit.attributes["next_2_datetime"].startswith(following)
+        assert state(hass, "sensor", "status") == text
+    assert mock_route.call_count == calls
+
+
+async def test_sensors_after_the_last_visit(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, mock_route
+) -> None:
+    """The last visit of the season leaves no old time behind."""
+    entry = await setup_at(hass, freezer, "2026-06-09T16:00:00+03:00")
+    entry.runtime_data.update_interval = None
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    await move(hass, freezer, "2026-06-09T16:20:00+03:00")
+    visit = hass.states.get(entity_id(hass, "sensor", "next_visit"))
+    assert visit.state == "unknown"
+    assert "next_1_datetime" not in visit.attributes
+    assert state(hass, "sensor", "status") == "Ei tulevia aikoja"

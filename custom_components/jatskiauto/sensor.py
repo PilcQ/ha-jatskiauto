@@ -6,12 +6,15 @@ from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.event import async_track_point_in_time
+from homeassistant.util import dt as dt_util
 
+from .const import VISIT_DURATION
 from .coordinator import JatskiautoConfigEntry, JatskiautoCoordinator
 from .entity import JatskiautoEntity
-from .parser import format_visit
+from .parser import Visit, format_visit
 
 # The coordinator fetches the data for all entities.
 PARALLEL_UPDATES = 0
@@ -30,7 +33,57 @@ async def async_setup_entry(
 
 
 class JatskiautoSensor(JatskiautoEntity, SensorEntity):
-    """Common base for the sensors."""
+    """Common base for the sensors.
+
+    The route is fetched only every few hours, so the entity sets a timer for
+    the end of the current or next visit and then moves on to the one after it.
+    """
+
+    def __init__(self, coordinator: JatskiautoCoordinator, key: str) -> None:
+        """Initialize."""
+        super().__init__(coordinator, key)
+        self._cancel_timer: CALLBACK_TYPE | None = None
+
+    async def async_added_to_hass(self) -> None:
+        """Start the timer."""
+        await super().async_added_to_hass()
+        self.async_on_remove(self._stop_timer)
+        self._start_timer()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Follow the new schedule."""
+        self._start_timer()
+        super()._handle_coordinator_update()
+
+    @callback
+    def _handle_timer(self, _now: datetime) -> None:
+        """Drop the visit that ended now."""
+        self._cancel_timer = None
+        self._start_timer()
+        self.async_write_ha_state()
+
+    @callback
+    def _stop_timer(self) -> None:
+        """Cancel the timer."""
+        if self._cancel_timer:
+            self._cancel_timer()
+            self._cancel_timer = None
+
+    @callback
+    def _start_timer(self) -> None:
+        """Set the timer for the end of the current or next visit."""
+        self._stop_timer()
+        if visits := self.visits:
+            self._cancel_timer = async_track_point_in_time(
+                self.hass, self._handle_timer, visits[0].when + VISIT_DURATION
+            )
+
+    @property
+    def visits(self) -> list[Visit]:
+        """The visit going on now and the next ones."""
+        schedule = self.schedule
+        return schedule.upcoming(dt_util.now()) if schedule else []
 
     @property
     def summary(self) -> str:
@@ -38,10 +91,7 @@ class JatskiautoSensor(JatskiautoEntity, SensorEntity):
         schedule = self.schedule
         if schedule is None:
             return format_visit(None)
-        return format_visit(
-            schedule.visits[0] if schedule.visits else None,
-            schedule.operating_this_month,
-        )
+        return format_visit(next(iter(self.visits), None), schedule.operating_this_month)
 
 
 class JatskiautoNextVisitSensor(JatskiautoSensor):
@@ -55,11 +105,11 @@ class JatskiautoNextVisitSensor(JatskiautoSensor):
 
     @property
     def native_value(self) -> datetime | None:
-        """Return the next visit time."""
+        """Return the time of the current or next visit."""
         schedule = self.schedule
-        if schedule is None or not schedule.operating_this_month or not schedule.visits:
+        if schedule is None or not schedule.operating_this_month:
             return None
-        return schedule.visits[0].when
+        return next((visit.when for visit in self.visits), None)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
@@ -71,7 +121,7 @@ class JatskiautoNextVisitSensor(JatskiautoSensor):
             "postal_code": self.coordinator.postal_code,
             "stop_name": self.coordinator.stop_name,
         }
-        for index, visit in enumerate(schedule.visits if schedule else [], start=1):
+        for index, visit in enumerate(self.visits, start=1):
             prefix = f"next_{index}"
             attrs[f"{prefix}_datetime"] = visit.when.isoformat()
             attrs[f"{prefix}_date"] = visit.when.strftime("%d.%m.%Y")

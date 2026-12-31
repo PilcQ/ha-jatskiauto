@@ -4,7 +4,7 @@
 
 [![Validate](https://github.com/PilcQ/ha-jatskiauto/actions/workflows/validate.yml/badge.svg)](https://github.com/PilcQ/ha-jatskiauto/actions/workflows/validate.yml)
 [![Tests](https://github.com/PilcQ/ha-jatskiauto/actions/workflows/tests.yml/badge.svg)](https://github.com/PilcQ/ha-jatskiauto/actions/workflows/tests.yml)
-[![Marketplace Custom](https://img.shields.io/badge/Marketplace-Custom-41BDF5?logo=home-assistant&logoColor=white)](https://www.home-assistant.io/integrations/marketplace/)
+[![Marketplace](https://img.shields.io/badge/Marketplace-Default-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=PilcQ&repository=ha-jatskiauto&category=integration)
 [![GitHub Release](https://img.shields.io/github/v/release/PilcQ/ha-jatskiauto)](https://github.com/PilcQ/ha-jatskiauto/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/PilcQ/ha-jatskiauto)](LICENSE)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.11%2B-41BDF5?logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
@@ -36,16 +36,15 @@ Näyttää, milloin Jätskiauto seuraavan kerran pysähtyy valitsemallasi pysäk
 
 ### Marketplace (Home Assistant 2026.11+)
 
-Integraatio asennetaan Home Assistantin sisäänrakennetusta Marketplacesta (korvasi HACS:n versiossa 2026.11). Kunnes integraatio on oletuskatalogissa, lisää se linkillä:
+[![Avaa Jätskiauto Marketplacessa](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=PilcQ&repository=ha-jatskiauto&category=integration)
 
-1. **Asetukset → Marketplace → Add from link** (oikea yläkulma).
-2. Kirjoita **GitHub link** -kenttään `PilcQ/ha-jatskiauto` (tai `https://github.com/PilcQ/ha-jatskiauto`) ja valitse **Add**. Jos tyyppiä kysytään, valitse **Integration**. Marketplace pyytää tarvittaessa yhdistämään GitHub-tilin.
-3. Avaa **Jätskiauto**, valitse **Install**, tarkista versio ja valitse uudelleen **Install**.
-4. Asetussivu avautuu yleensä heti asennuksen jälkeen (ks. [Käyttöönotto](#käyttöönotto)). Jos Home Assistant pyytää uudelleenkäynnistystä, se onnistuu korjausilmoituksesta kohdassa **Asetukset → Järjestelmä → Korjaukset**.
+Integraatio on Home Assistantin sisäänrakennetun Marketplacen oletuskatalogissa, joten repoa ei tarvitse lisätä itse. Integraatio vaatii Home Assistantin version 2026.11 tai uudemman.
 
-Päivitykset tulevat Marketplacen kautta GitHub-releaseista (`jatskiauto.zip`).
+1. Napsauta yllä olevaa painiketta, tai avaa **Asetukset → Marketplace** ja hae **Jätskiauto**.
+2. Valitse **Install**, tarkista versio ja valitse uudelleen **Install**.
+3. Asetussivu avautuu yleensä heti asennuksen jälkeen (ks. [Käyttöönotto](#käyttöönotto)). Jos Home Assistant pyytää uudelleenkäynnistystä, se onnistuu korjausilmoituksesta kohdassa **Asetukset → Järjestelmä → Korjaukset**.
 
-> Home Assistant 2026.10 tai vanhempi: lisää repo HACS:iin custom-repositoryna (tyyppi Integration). Integraatio vaatii kuitenkin version 2026.11 tai uudemman.
+Jos lisäsit integraation aiemmin linkillä, sitä ei tarvitse asentaa uudelleen. Päivitykset tulevat Marketplacen kautta GitHub-releaseista (`jatskiauto.zip`).
 
 ### Käsin
 
@@ -74,6 +73,8 @@ Pysäkin tai postinumeron voi vaihtaa integraatiomerkinnän valikosta (⋮) kohd
 | `sensor.jatskiauto_<pysäkki>_tilanne` | Teksti: `14.04. klo 15:50`, `Ei liikennöi tässä kuussa` tai `Ei tulevia aikoja` |
 
 Liikennöintipäivät luetaan PDF:n reittipäivistä. Auto katsotaan liikennöiväksi kuluvana kuukautena, jos pysäkin reitillä on yksikin päivä tässä kuussa (myös jo mennyt päivä). Silloin näytetään seuraava käynti, vaikka se osuisi ensi kuulle.
+
+Sensorit näyttävät meneillään olevan käynnin sen loppuun asti ja vaihtuvat sitten heti seuraavaan käyntiin päivitysvälistä riippumatta. Käynnin oletetaan kestävän 15 minuuttia.
 
 Aikaleimasensorin attribuutit:
 

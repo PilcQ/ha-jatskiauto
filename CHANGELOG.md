@@ -1,5 +1,14 @@
 # Muutosloki
 
+## 1.4.5 – 2026-12-31
+
+- Integraatio on nyt Home Assistantin Marketplacen oletuskatalogissa, joten sen löytää haulla **Jätskiauto**. README:n asennusohje on päivitetty.
+- Korjaus: **Seuraava käynti**- ja **Tilanne**-sensorit vaihtuvat seuraavaan käyntiin heti, kun käynti päättyy (15 minuuttia alkamisajasta). Aiemmin mennyt käynti saattoi näkyä seuraavaan reitin hakuun asti.
+- Sensorit näyttävät nyt meneillään olevan käynnin sen loppuun asti, kuten kalenteri ja binäärisensorit.
+- *The integration is now in the default catalog of the Home Assistant Marketplace. The **Next visit** and **Status** sensors now move on as soon as a visit ends (15 minutes after its start) instead of waiting for the next route fetch.*
+
+[☕ Buy me a coffee](https://www.buymeacoffee.com/pilcq)
+
 ## 1.4.4 – 2026-12-29
 
 - Lokiin ja virheilmoituksiin ei enää kirjoiteta postinumeroa eikä reittikaavion tekstiä.
