@@ -23,7 +23,7 @@ Repo: https://github.com/PilcQ/ha-jatskiauto
 | `__init__.py` | `async_setup_entry` / `async_unload_entry`, coordinator `entry.runtime_data`:ssa |
 | `const.py` | domain, conf-avaimet, päivitysvälin oletus ja rajat, reitti-URL |
 | `api.py` | PDF:n haku (HA:n aiohttp-sessio) ja tekstiksi purku executorissa |
-| `parser.py` | puhdas Python: `parse_schedule_text()`, `list_stops()`, `match_stops()`, `infer_date()`, `get_visits()`, `get_next_stops()`, `operates_in_month()`, `format_visit()` |
+| `parser.py` | puhdas Python: `parse_schedule_text()`, `list_stops()`, `match_stops()`, `infer_date()`, `get_visits()`, `operates_in_month()`, `format_visit()` |
 | `coordinator.py` | `DataUpdateCoordinator`, päivitysväli optioista |
 | `config_flow.py` | config flow (user → stop, reconfigure → stop) ja options flow |
 | `diagnostics.py` | vianmääritystiedot ilman postinumeroa, pysäkkiä ja reittiä |

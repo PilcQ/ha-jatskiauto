@@ -196,18 +196,6 @@ def get_visits(
     return sorted(visits, key=lambda visit: visit.when)
 
 
-def get_next_stops(
-    routes: list[Route],
-    stop_name: str,
-    now: datetime,
-    count: int = 2,
-    tz: tzinfo | None = None,
-) -> list[Visit]:
-    """Return the next ``count`` visits at the stop, soonest first."""
-    visits = get_visits(routes, stop_name, now.date(), tz or now.tzinfo)
-    return [visit for visit in visits if visit.when >= now][:count]
-
-
 def operates_in_month(routes: list[Route], stop_name: str, today: date) -> bool:
     """Return True if the truck visits the stop on any day of today's month.
 
