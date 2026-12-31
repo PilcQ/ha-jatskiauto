@@ -19,6 +19,7 @@ ROUTE_URL = "https://www.jatskiauto.com/reitti/{postal_code}"
 NEXT_STOP_COUNT = 2
 
 # The timetable has only start times, so a visit is assumed to last this long.
+# The card has the same time in AT_STOP_MINUTES.
 VISIT_DURATION = timedelta(minutes=15)
 ARRIVING_SOON_WINDOW = timedelta(minutes=30)
 

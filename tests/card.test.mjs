@@ -63,7 +63,8 @@ test("tomorrow and later", () => {
 test("at the stop, then moves on without a sensor update", () => {
   assert.equal(at("2027-04-14T15:35:00+03:00").kind, "now");
   assert.equal(at("2027-04-14T15:44:00+03:00").kind, "now");
-  const after = at("2027-04-14T15:45:00+03:00");
+  assert.equal(at("2027-04-14T15:49:59+03:00").kind, "now");
+  const after = at("2027-04-14T15:50:00+03:00");
   assert.equal(after.headline, "28 päivän päästä");
   assert.equal(after.footer, "");
 });
@@ -129,4 +130,14 @@ test("picture follows the state", () => {
   assert.equal(pictureFor(at("2026-12-22T12:00:00+02:00", sensor(empty, "unknown"))), "talvitauko");
   assert.equal(pictureFor(at("2026-10-30T12:00:00+02:00", sensor(none, "unknown"))), "talvitauko");
   assert.equal(pictureFor(at("2027-07-01T12:00:00+03:00", sensor(empty, "unknown"))), "tulossa");
+});
+
+test("a visit lasts as long in the card as in the integration", () => {
+  const python = readFileSync(
+    new URL("../custom_components/jatskiauto/const.py", import.meta.url),
+    "utf8",
+  );
+  const [, integration] = python.match(/^VISIT_DURATION = timedelta\(minutes=(\d+)\)/m);
+  const [, card] = source.toString().match(/^const AT_STOP_MINUTES = (\d+);/m);
+  assert.equal(card, integration);
 });

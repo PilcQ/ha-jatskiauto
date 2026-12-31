@@ -74,7 +74,7 @@ Pysäkin tai postinumeron voi vaihtaa integraatiomerkinnän valikosta (⋮) kohd
 
 Liikennöintipäivät luetaan PDF:n reittipäivistä. Auto katsotaan liikennöiväksi kuluvana kuukautena, jos pysäkin reitillä on yksikin päivä tässä kuussa (myös jo mennyt päivä). Silloin näytetään seuraava käynti, vaikka se osuisi ensi kuulle.
 
-Sensorit näyttävät meneillään olevan käynnin sen loppuun asti ja vaihtuvat sitten heti seuraavaan käyntiin päivitysvälistä riippumatta. Käynnin oletetaan kestävän 15 minuuttia.
+Sensorit näyttävät meneillään olevan käynnin sen loppuun asti ja vaihtuvat sitten heti seuraavaan käyntiin päivitysvälistä riippumatta. Käynnin oletetaan kestävän 15 minuuttia, ja kortti käyttää samaa aikaa.
 
 Aikaleimasensorin attribuutit:
 
