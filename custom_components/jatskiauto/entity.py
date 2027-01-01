@@ -31,6 +31,11 @@ class JatskiautoEntity(CoordinatorEntity[JatskiautoCoordinator]):
         )
 
     @property
+    def available(self) -> bool:
+        """The last known schedule is shown even when a fetch fails."""
+        return self.coordinator.data is not None
+
+    @property
     def schedule(self) -> StopSchedule | None:
         """The latest computed schedule."""
         return self.coordinator.data

@@ -63,6 +63,8 @@ Jokainen pysäkki on oma integraatiomerkintänsä ja oma laitteensa. Lisää use
 
 Päivitysväli (1–48 h, oletus 12 h) muutetaan integraatiomerkinnän **Määrittele**-painikkeesta.
 
+Reitti haetaan taustalla, joten haku ei hidasta Home Assistantin käynnistystä. Viimeksi haettu reitti tallennetaan levylle. Jos haku epäonnistuu, käytössä pysyy viimeksi haettu reitti, ja uusi haku yritetään 15 minuutin päästä ja sen jälkeen harvemmin.
+
 Pysäkin tai postinumeron voi vaihtaa integraatiomerkinnän valikosta (⋮) kohdasta **Uudelleenmääritä**. Entiteettien tunnukset säilyvät, joten automaatiot ja kojelaudat toimivat edelleen. Tunnuksessa voi siksi näkyä vanhan pysäkin nimi.
 
 ## Sensorit
@@ -238,6 +240,8 @@ automation:
 |---|---|
 | "Reitin haku epäonnistui" | Tarkista verkkoyhteys ja se, että `https://www.jatskiauto.com/reitti/{postinumero}` avautuu selaimessa. |
 | "Reitti haettiin, mutta sitä ei saatu luettua" | PDF:n muoto on voinut muuttua. [Ilmoita ongelmasta](https://github.com/PilcQ/ha-jatskiauto/issues). |
+| Entiteetit ovat "Ei käytettävissä" | Reittiä ei ole saatu haettua vielä kertaakaan. Haku yritetään uudelleen itsestään. Syy näkyy Home Assistantin lokissa. |
+| Aikataulu näyttää vanhalta | Uusin haku on voinut epäonnistua, jolloin käytössä on viimeksi haettu reitti. Hakuaika näkyy diagnostiikassa (`route_fetched_at`). |
 | Seuraava käynti on "Tuntematon" | Auto ei liikennöi pysäkillä kuluvana kuukautena. Tämä on normaalia kauden ulkopuolella. |
 | Kalenteri on tyhjä | Kausi on ohi, eikä uuden kauden reittiä ole vielä julkaistu. Käynnit tulevat kalenteriin, kun uusi PDF on haettu. |
 | Kalenteri tai binäärisensorit puuttuvat päivityksen jälkeen | Käynnistä Home Assistant uudelleen ja tarkista, että integraation versio on vähintään 1.4.0. |
@@ -248,7 +252,7 @@ Vianmääritystiedot saa integraatiomerkinnän valikosta (⋮) kohdasta **Lataa 
 ## Poistaminen
 
 1. Poista Jätskiauto-kortit kojelaudoilta.
-2. **Asetukset → Laitteet ja palvelut → Jätskiauto**: poista jokainen pysäkki valikosta (⋮) kohdasta **Poista**.
+2. **Asetukset → Laitteet ja palvelut → Jätskiauto**: poista jokainen pysäkki valikosta (⋮) kohdasta **Poista**. Myös levylle tallennettu reitti poistuu.
 3. Poista integraatio Marketplacesta. Jos asensit sen käsin, poista kansio `config/custom_components/jatskiauto`.
 4. Käynnistä Home Assistant uudelleen.
 

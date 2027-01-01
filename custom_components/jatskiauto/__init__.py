@@ -13,7 +13,7 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from .const import CARD_FILENAME, CARD_URL, DOMAIN, IMAGES_URL
-from .coordinator import JatskiautoConfigEntry, JatskiautoCoordinator
+from .coordinator import JatskiautoConfigEntry, JatskiautoCoordinator, route_store
 
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR]
 
@@ -38,12 +38,21 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: JatskiautoConfigEntry) -> bool:
     """Set up Jätskiauto from a config entry."""
     coordinator = JatskiautoCoordinator(hass, entry)
-    await coordinator.async_config_entry_first_refresh()
+    await coordinator.async_load_stored()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # The fetch can take long or fail, so nothing waits for it.
+    entry.async_create_background_task(
+        hass, coordinator.async_refresh(), f"{DOMAIN} first refresh"
+    )
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: JatskiautoConfigEntry) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: JatskiautoConfigEntry) -> None:
+    """Delete the saved route of a removed entry."""
+    await route_store(hass, entry).async_remove()

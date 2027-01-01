@@ -53,7 +53,7 @@ async def start(hass: HomeAssistant, name: str, **inputs: Any) -> list:
         "event_data": {"title": notify["title"], "message": notify["message"], **notify["data"]},
     }
     assert await async_setup_component(hass, "automation", {"automation": config})
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert len(hass.states.async_entity_ids("automation")) == 1
     return async_capture_events(hass, "notified")
 
@@ -65,7 +65,7 @@ async def move(hass: HomeAssistant, freezer: FrozenDateTimeFactory, when: str) -
     """Move the clock."""
     freezer.move_to(when)
     async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
 
 
 async def test_notifies_before_the_visit(
@@ -78,14 +78,14 @@ async def test_notifies_before_the_visit(
     events = await start(hass, "jatskiauto_tulossa.yaml", visit_sensor=SENSOR)
     attrs = {"next_1_stop": "Eprantie 2", "device_class": "timestamp"}
     hass.states.async_set(SENSOR, "2026-04-14T13:05:00+00:00", attrs)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     await move(hass, freezer, "2026-04-14T15:49:59+03:00")
     assert events == []
     await move(hass, freezer, "2026-04-14T15:50:01+03:00")
     assert [e.data["message"] for e in events] == ["Eprantie 2 klo 16:05"]
 
     hass.states.async_set(SENSOR, "unknown")  # kausi päättyi
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     await move(hass, freezer, "2026-04-15T15:50:01+03:00")
     assert len(events) == 1
 
@@ -111,7 +111,7 @@ async def stop(hass: HomeAssistant) -> None:
 async def test_morning_of_the_visit(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, mock_route, route_url: str
 ) -> None:
-    """With the real calendar: only on visit days, and quiet while it is unavailable."""
+    """With the real calendar: only on visit days, also when a fetch has failed."""
     await hass.config.async_set_time_zone("Europe/Helsinki")
     await move(hass, freezer, "2026-04-13T07:00:00+03:00")
     entry = MockConfigEntry(
@@ -121,7 +121,7 @@ async def test_morning_of_the_visit(
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     (calendar,) = hass.states.async_entity_ids("calendar")
     events = await start(hass, "jatskiauto_tanaan.yaml", visit_calendar=calendar)
 
@@ -146,10 +146,14 @@ async def test_morning_of_the_visit(
     mock_route.clear_requests()
     mock_route.get(route_url, status=500)
     await entry.runtime_data.async_refresh()
-    await hass.async_block_till_done()
-    await move(hass, freezer, "2026-05-12T08:00:01+03:00")  # a visit day, but no data
-    assert hass.states.get(calendar).state == "unavailable"
-    assert len(events) == 2
+    await hass.async_block_till_done(wait_background_tasks=True)
+    await move(hass, freezer, "2026-05-12T08:00:01+03:00")  # the last known route is used
+    assert len(events) == 3
+    await move(hass, freezer, "2026-06-08T09:00:00+03:00")
+    await move(hass, freezer, "2026-06-09T07:00:00+03:00")
+    hass.states.async_set(calendar, "unavailable")
+    await move(hass, freezer, "2026-06-09T08:00:01+03:00")  # a visit day, but no data
+    assert len(events) == 3
     await stop(hass)
 
 

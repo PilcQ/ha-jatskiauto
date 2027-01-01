@@ -21,11 +21,15 @@ async def async_get_config_entry_diagnostics(
     coordinator = entry.runtime_data
     schedule = coordinator.data
     error = coordinator.last_exception
+    now = dt_util.now()
     return {
         "options": dict(entry.options),
         "last_update_success": coordinator.last_update_success,
         "last_error_type": type(error).__name__ if error else None,
         "update_interval": str(coordinator.update_interval),
-        "operating_this_month": schedule.operating_this_month,
-        "next_visits": [visit.when.isoformat() for visit in schedule.upcoming(dt_util.now())],
+        "route_fetched_at": schedule.fetched_at.isoformat() if schedule else None,
+        "operating_this_month": schedule.operating_this_month(now) if schedule else None,
+        "next_visits": [
+            visit.when.isoformat() for visit in (schedule.upcoming(now) if schedule else [])
+        ],
     }
