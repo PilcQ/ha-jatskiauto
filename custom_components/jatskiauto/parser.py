@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, tzinfo
 import io
 import re
+from typing import Any
 
 ROUTE_RE = re.compile(r"^\s*REITTI\b", re.IGNORECASE)
 DATE_RE = re.compile(r"\b(?:Ma|Ti|Ke|To|Pe|La|Su)\s+(\d{1,2})\.(\d{1,2})\b\.?", re.IGNORECASE)
@@ -50,6 +51,34 @@ class Route:
     stops: list[tuple[time, str]] = field(default_factory=list)
     postal_codes: set[str] = field(default_factory=set)
     year: int | None = None
+
+
+def routes_to_storage(routes: list[Route]) -> list[dict[str, Any]]:
+    """Convert routes to plain values that can be saved as JSON."""
+    return [
+        {
+            "name": route.name,
+            "dates": [list(day_month) for day_month in route.dates],
+            "stops": [[when.isoformat(), name] for when, name in route.stops],
+            "postal_codes": sorted(route.postal_codes),
+            "year": route.year,
+        }
+        for route in routes
+    ]
+
+
+def routes_from_storage(stored: list[dict[str, Any]]) -> list[Route]:
+    """Convert saved values back to routes."""
+    return [
+        Route(
+            name=item["name"],
+            dates=[(day, month) for day, month in item["dates"]],
+            stops=[(time.fromisoformat(when), name) for when, name in item["stops"]],
+            postal_codes=set(item["postal_codes"]),
+            year=item["year"],
+        )
+        for item in stored
+    ]
 
 
 @dataclass(frozen=True)
@@ -194,24 +223,6 @@ def get_visits(
                 visits.add(Visit(when=when, stop=name, route=route.name))
 
     return sorted(visits, key=lambda visit: visit.when)
-
-
-def operates_in_month(routes: list[Route], stop_name: str, today: date) -> bool:
-    """Return True if the truck visits the stop on any day of today's month.
-
-    The operating days are the route dates in the PDF. Days earlier in the
-    month count too, so "operating this month" stays true after the month's
-    last visit has passed.
-    """
-    matches = match_stops(routes, stop_name)
-    for route in routes:
-        if not any(_normalize(name) in matches for _, name in route.stops):
-            continue
-        for day, month in route.dates:
-            visit_date = route_date(route, day, month, today)
-            if visit_date and (visit_date.year, visit_date.month) == (today.year, today.month):
-                return True
-    return False
 
 
 def format_visit(visit: Visit | None, operating_this_month: bool = True) -> str:

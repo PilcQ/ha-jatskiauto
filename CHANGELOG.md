@@ -1,5 +1,18 @@
 # Muutosloki
 
+## 1.5.0 – 2027-01-01
+
+- Home Assistantin käynnistys ei enää odota jatskiauto.com-palvelinta. Viimeksi haettu reitti tallennetaan levylle ja näytetään heti, ja uusi haetaan taustalla.
+- Jos haku epäonnistuu, sensorit, kalenteri ja kortti näyttävät viimeksi haetun reitin. Aiemmin ne menivät tilaan "Ei käytettävissä" jopa 48 tunniksi.
+- Epäonnistunut haku yritetään uudelleen 15 minuutin päästä, sitten harvemmin. Aiemmin uutta yritystä odotettiin koko päivitysväli.
+- PDF:n lukemiselle on aikaraja ja kokoraja, ja pypdf-kirjastosta vaaditaan versio, jossa tunnetut jumit on korjattu.
+- **Tilanne** ja **Seuraava käynti** vaihtuvat heti kuukauden vaihtuessa eivätkä vasta seuraavassa haussa.
+- *Home Assistant no longer waits for the server when it starts. The last route is saved on disk, shown at once and kept when a fetch fails. Failed fetches are retried sooner, and reading the PDF has time and size limits.*
+
+Päivityksen jälkeen ensimmäinen käynnistys hakee reitin vielä kerran ennen kuin tiedot näkyvät.
+
+[☕ Buy me a coffee](https://www.buymeacoffee.com/pilcq)
+
 ## 1.4.6 – 2026-12-31
 
 - Kortti näyttää käynnin nyt 15 minuuttia alkamisajasta, kuten sensorit, kalenteri ja binäärisensorit. Aiemmin kortti siirtyi seuraavaan käyntiin jo 10 minuutin kohdalla.

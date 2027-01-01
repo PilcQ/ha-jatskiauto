@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
@@ -37,6 +37,7 @@ class JatskiautoSensor(JatskiautoEntity, SensorEntity):
 
     The route is fetched only every few hours, so the entity sets a timer for
     the end of the current or next visit and then moves on to the one after it.
+    The month also matters, so the timer never goes past the end of the month.
     """
 
     def __init__(self, coordinator: JatskiautoCoordinator, key: str) -> None:
@@ -58,7 +59,7 @@ class JatskiautoSensor(JatskiautoEntity, SensorEntity):
 
     @callback
     def _handle_timer(self, _now: datetime) -> None:
-        """Drop the visit that ended now."""
+        """Drop the visit that ended now, or follow the new month."""
         self._cancel_timer = None
         self._start_timer()
         self.async_write_ha_state()
@@ -72,12 +73,17 @@ class JatskiautoSensor(JatskiautoEntity, SensorEntity):
 
     @callback
     def _start_timer(self) -> None:
-        """Set the timer for the end of the current or next visit."""
+        """Set the timer for the next moment the state can change."""
         self._stop_timer()
+        if self.schedule is None:
+            return
+        month = dt_util.start_of_local_day().replace(day=1)
+        moment = (month + timedelta(days=32)).replace(day=1)
         if visits := self.visits:
-            self._cancel_timer = async_track_point_in_time(
-                self.hass, self._handle_timer, visits[0].when + VISIT_DURATION
-            )
+            moment = min(moment, visits[0].when + VISIT_DURATION)
+        self._cancel_timer = async_track_point_in_time(
+            self.hass, self._handle_timer, moment
+        )
 
     @property
     def visits(self) -> list[Visit]:
@@ -91,7 +97,10 @@ class JatskiautoSensor(JatskiautoEntity, SensorEntity):
         schedule = self.schedule
         if schedule is None:
             return format_visit(None)
-        return format_visit(next(iter(self.visits), None), schedule.operating_this_month)
+        return format_visit(
+            next(iter(self.visits), None),
+            schedule.operating_this_month(dt_util.now()),
+        )
 
 
 class JatskiautoNextVisitSensor(JatskiautoSensor):
@@ -107,7 +116,7 @@ class JatskiautoNextVisitSensor(JatskiautoSensor):
     def native_value(self) -> datetime | None:
         """Return the time of the current or next visit."""
         schedule = self.schedule
-        if schedule is None or not schedule.operating_this_month:
+        if schedule is None or not schedule.operating_this_month(dt_util.now()):
             return None
         return next((visit.when for visit in self.visits), None)
 
@@ -117,7 +126,9 @@ class JatskiautoNextVisitSensor(JatskiautoSensor):
         schedule = self.schedule
         attrs: dict[str, Any] = {
             "summary": self.summary,
-            "operating_this_month": bool(schedule and schedule.operating_this_month),
+            "operating_this_month": bool(
+                schedule and schedule.operating_this_month(dt_util.now())
+            ),
             "postal_code": self.coordinator.postal_code,
             "stop_name": self.coordinator.stop_name,
         }

@@ -2,17 +2,25 @@
 
 from __future__ import annotations
 
+import asyncio
+from datetime import timedelta
 import json
 from pathlib import Path
+import threading
 
 import aiohttp
+from fpdf import FPDF
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.setup import async_setup_component
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
+from custom_components.jatskiauto import api
 from custom_components.jatskiauto.const import CARD_URL, DOMAIN, IMAGES_URL
 from custom_components.jatskiauto.diagnostics import async_get_config_entry_diagnostics
 
@@ -40,7 +48,7 @@ async def setup_entry(hass, entry: MockConfigEntry) -> MockConfigEntry:
     """Add and set up an entry."""
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     return entry
 
 
@@ -71,7 +79,7 @@ async def test_user_flow(hass, mock_route):
     flow = await configure(hass, flow, postal_code=" 11710 ")
     assert flow["step_id"] == "stop"
     result = await configure(hass, flow, stop_name="Eprantie 2")
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Eprantie 2 (11710)"
     assert result["data"] == {"postal_code": "11710", "stop_name": "Eprantie 2"}
@@ -132,33 +140,163 @@ async def test_sensors_off_season(hass, mock_route):
     assert hass.states.get(ids["status"]).state == "Ei liikennöi tässä kuussa"
 
 
-async def test_update_failure_and_recovery(hass, mock_route, route_url, sample_pdf):
+def stored_route(hass_storage, entry) -> dict:
+    """The saved file of an entry."""
+    return hass_storage[f"{DOMAIN}.{entry.entry_id}"]["data"]
+
+
+@pytest.fixture
+def silent_server(aioclient_mock, route_url):
+    """A server that takes the request and never answers."""
+
+    async def wait(*_args):
+        await asyncio.Event().wait()
+
+    aioclient_mock.get(route_url, side_effect=wait)
+    return aioclient_mock
+
+
+async def test_start_does_not_wait_for_the_server(hass, silent_server):
+    """Without a saved route the entities wait as unavailable, not the start."""
+    entry = make_entry()
+    entry.add_to_hass(hass)
+    async with asyncio.timeout(5):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert silent_server.call_count == 1
+    assert entry.state is ConfigEntryState.LOADED
+    for entity_id in entity_ids(hass, entry).values():
+        assert hass.states.get(entity_id).state == "unavailable"
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    assert result["next_visits"] == []
+    async with asyncio.timeout(5):
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+@pytest.mark.freeze_time(IN_SEASON)
+async def test_restart_shows_the_saved_route(hass, hass_storage, mock_route, route_url):
+    """After a restart the last route is there at once, whatever the server does."""
     entry = await setup_entry(hass, make_entry())
     ids = entity_ids(hass, entry)
-    mock_route.clear_requests()
-    mock_route.get(route_url, status=500)
-    await entry.runtime_data.async_refresh()
-    await hass.async_block_till_done()
-    assert hass.states.get(ids["status"]).state == "unavailable"
+    assert stored_route(hass_storage, entry)["fetched_at"] == "2026-04-10T09:00:00+00:00"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+    async def wait(*_args):
+        await asyncio.Event().wait()
 
     mock_route.clear_requests()
-    mock_route.get(route_url, content=sample_pdf)
+    mock_route.get(route_url, side_effect=wait)
+    async with asyncio.timeout(5):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert hass.states.get(ids["status"]).state == "14.04. klo 16:05"
+    assert hass.states.get(ids["next_visit"]).state == "2026-04-14T13:05:00+00:00"
+
+
+@pytest.mark.freeze_time(IN_SEASON)
+@pytest.mark.parametrize(
+    "broken",
+    [
+        {"postal_code": "11710"},
+        {"postal_code": "11710", "fetched_at": "x", "routes": [{}]},
+        ["x"],
+    ],
+)
+async def test_broken_saved_route_is_ignored(hass, hass_storage, mock_route, broken):
+    entry = make_entry()
+    key = f"{DOMAIN}.{entry.entry_id}"
+    hass_storage[key] = {"version": 1, "minor_version": 1, "key": key, "data": broken}
+    await setup_entry(hass, entry)
+    assert hass.states.get(entity_ids(hass, entry)["status"]).state == "14.04. klo 16:05"
+
+
+@pytest.mark.freeze_time(IN_SEASON)
+async def test_removing_the_entry_removes_the_saved_route(hass, hass_storage, mock_route):
+    entry = await setup_entry(hass, make_entry())
+    assert stored_route(hass_storage, entry)["routes"]
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert f"{DOMAIN}.{entry.entry_id}" not in hass_storage
+
+
+@pytest.mark.freeze_time(IN_SEASON)
+async def test_route_without_visits_does_not_replace_a_good_one(
+    hass, hass_storage, mock_route, route_url
+):
+    entry = await setup_entry(hass, make_entry())
+    before = stored_route(hass_storage, entry)
+    pdf = FPDF()
+    pdf.add_page()
+    mock_route.clear_requests()
+    mock_route.get(route_url, content=bytes(pdf.output()))
     await entry.runtime_data.async_refresh()
-    await hass.async_block_till_done()
-    assert hass.states.get(ids["status"]).state != "unavailable"
+    assert not entry.runtime_data.last_update_success
+    assert stored_route(hass_storage, entry) == before
+    assert hass.states.get(entity_ids(hass, entry)["status"]).state == "14.04. klo 16:05"
 
 
-async def test_setup_retries_and_unload(hass, aioclient_mock, route_url, sample_pdf):
+async def test_failed_fetch_is_retried_with_growing_waits(
+    hass, freezer, aioclient_mock, route_url, sample_pdf
+):
+    """15 min, 30 min, 1 h and so on, never more often than that; then 12 h again."""
+    freezer.move_to(IN_SEASON)
     aioclient_mock.get(route_url, exc=aiohttp.ClientError())
     entry = await setup_entry(hass, make_entry())
-    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert entry.state is ConfigEntryState.LOADED
+
+    async def calls_after(minutes):
+        before = aioclient_mock.call_count
+        freezer.tick(timedelta(minutes=minutes))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        return aioclient_mock.call_count - before
+
+    for wait in (15, 30, 60, 120, 240, 480, 720, 720):
+        assert await calls_after(wait - 1) == 0, wait
+        assert await calls_after(1.1) == 1, wait
 
     aioclient_mock.clear_requests()
     aioclient_mock.get(route_url, content=sample_pdf)
-    await hass.config_entries.async_reload(entry.entry_id)
-    assert entry.state is ConfigEntryState.LOADED
-    assert await hass.config_entries.async_unload(entry.entry_id)
-    assert entry.state is ConfigEntryState.NOT_LOADED
+    assert await calls_after(721) == 1
+    assert hass.states.get(entity_ids(hass, entry)["status"]).state != "unavailable"
+    assert await calls_after(700) == 0
+    assert await calls_after(21) == 1
+
+
+async def test_stuck_pdf_reader_is_left_behind(hass, mock_route, monkeypatch):
+    """A PDF that is never read to the end does not stop the fetch or pile up."""
+    release = threading.Event()
+    started = []
+
+    def stuck(_data):
+        started.append(1)
+        release.wait(20)
+        raise ValueError
+
+    monkeypatch.setattr(api, "extract_pdf_text", stuck)
+    monkeypatch.setattr(api, "PARSE_TIMEOUT", 0.05)
+    try:
+        for _ in range(2):
+            async with asyncio.timeout(5):
+                with pytest.raises(api.JatskiautoInvalidResponse):
+                    await api.async_fetch_routes(hass, "11710")
+        assert len(started) == 1
+    finally:
+        release.set()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    with pytest.raises(api.JatskiautoInvalidResponse):
+        await api.async_fetch_routes(hass, "11710")
+    assert len(started) == 2
+
+
+async def test_too_large_answer_is_not_read_to_the_end(
+    hass, mock_route, monkeypatch, sample_pdf
+):
+    monkeypatch.setattr(api, "MAX_PDF_BYTES", len(sample_pdf) - 1)
+    with pytest.raises(api.JatskiautoInvalidResponse, match="too large"):
+        await api.async_fetch_routes(hass, "11710")
+    monkeypatch.setattr(api, "MAX_PDF_BYTES", len(sample_pdf))
+    assert await api.async_fetch_routes(hass, "11710")
 
 
 @pytest.mark.freeze_time(IN_SEASON)
@@ -173,7 +311,7 @@ async def test_reconfigure_keeps_entities(hass, mock_route):
     flow = await configure(hass, flow, postal_code="11100")
     assert flow["step_id"] == "stop"
     result = await configure(hass, flow, stop_name="Koivukuja 3")
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
 
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
@@ -194,7 +332,7 @@ async def test_reconfigure_same_stop(hass, mock_route):
     entry = await setup_entry(hass, make_entry())
     flow = await configure(hass, await entry.start_reconfigure_flow(hass), postal_code="11710")
     result = await configure(hass, flow, stop_name="Eprantie 2")
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert result["reason"] == "reconfigure_successful"
     assert len(entity_ids(hass, entry)) == 5
 
@@ -215,7 +353,7 @@ async def test_options_flow(hass, mock_route):
     result = await hass.config_entries.options.async_configure(
         flow["flow_id"], {"scan_interval": 24}
     )
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options == {"scan_interval": 24}
     assert entry.runtime_data.update_interval.total_seconds() == 24 * 3600

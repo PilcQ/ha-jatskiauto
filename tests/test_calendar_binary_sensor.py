@@ -44,7 +44,7 @@ async def setup_at(
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     return entry
 
 
@@ -52,7 +52,7 @@ async def move(hass: HomeAssistant, freezer: FrozenDateTimeFactory, when: str) -
     """Move the clock and run the timers."""
     freezer.move_to(when)
     async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
 
 
 def entity_id(hass: HomeAssistant, platform: str, key: str) -> str:
@@ -147,7 +147,7 @@ async def test_refresh_during_a_visit(
     """A visit that has started stays current when the route is fetched again."""
     entry = await setup_at(hass, freezer, "2026-04-14T16:10:00+03:00")
     await entry.runtime_data.async_refresh()
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     assert state(hass, "calendar", "schedule") == "on"
     assert state(hass, "binary_sensor", "coming_today") == "on"
     assert state(hass, "binary_sensor", "arriving_soon") == "on"
@@ -250,7 +250,7 @@ async def test_binary_sensors_change_between_fetches(
     entry = await setup_at(hass, freezer, "2026-04-13T12:00:00+03:00")
     entry.runtime_data.update_interval = None
     await entry.runtime_data.async_refresh()
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     calls = mock_route.call_count
     for when, today, soon in BOUNDARIES:
         await move(hass, freezer, when)
@@ -259,20 +259,42 @@ async def test_binary_sensors_change_between_fetches(
     assert mock_route.call_count == calls
 
 
-async def test_unavailable_when_the_fetch_fails(
+async def test_last_route_stays_when_the_fetch_fails(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, mock_route, route_url
 ) -> None:
-    """The new entities are unavailable together with the sensors."""
+    """The entities go on with the last known route and keep following the clock."""
     entry = await setup_at(hass, freezer, "2026-04-14T15:00:00+03:00")
     mock_route.clear_requests()
     mock_route.get(route_url, status=500)
     await entry.runtime_data.async_refresh()
-    await hass.async_block_till_done()
-    assert state(hass, "calendar", "schedule") == "unavailable"
-    assert state(hass, "binary_sensor", "coming_today") == "unavailable"
-    assert state(hass, "binary_sensor", "arriving_soon") == "unavailable"
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert not entry.runtime_data.last_update_success
+    assert state(hass, "calendar", "schedule") == "off"
+    assert state(hass, "binary_sensor", "coming_today") == "on"
+    assert state(hass, "binary_sensor", "arriving_soon") == "off"
+    assert state(hass, "sensor", "status") == "14.04. klo 16:05"
     await move(hass, freezer, "2026-04-14T15:35:00+03:00")
-    assert state(hass, "binary_sensor", "arriving_soon") == "unavailable"
+    assert state(hass, "binary_sensor", "arriving_soon") == "on"
+    await move(hass, freezer, "2026-04-14T16:20:00+03:00")
+    assert state(hass, "sensor", "status") == "15.04. klo 17:30"
+
+
+async def test_sensors_follow_the_month_without_a_fetch(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, mock_route
+) -> None:
+    """A break month begins and ends at midnight, also when nothing is fetched."""
+    entry = await setup_at(hass, freezer, "2026-02-10T12:00:00+02:00")
+    entry.runtime_data.update_interval = None
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done(wait_background_tasks=True)
+    for when, text in (
+        ("2026-02-28T23:59:59+02:00", "Ei liikennöi tässä kuussa"),
+        ("2026-03-01T00:00:00+02:00", "17.03. klo 16:05"),
+        ("2026-06-30T23:59:59+03:00", "Ei tulevia aikoja"),
+        ("2026-07-01T00:00:00+03:00", "Ei liikennöi tässä kuussa"),
+    ):
+        await move(hass, freezer, when)
+        assert state(hass, "sensor", "status") == text, when
 
 
 async def test_sensors_move_on_between_fetches(
@@ -282,7 +304,7 @@ async def test_sensors_move_on_between_fetches(
     entry = await setup_at(hass, freezer, "2026-04-14T15:00:00+03:00")
     entry.runtime_data.update_interval = None
     await entry.runtime_data.async_refresh()
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     calls = mock_route.call_count
     next_visit = entity_id(hass, "sensor", "next_visit")
     for when, start, text, following in (
@@ -307,7 +329,7 @@ async def test_sensors_after_the_last_visit(
     entry = await setup_at(hass, freezer, "2026-06-09T16:00:00+03:00")
     entry.runtime_data.update_interval = None
     await entry.runtime_data.async_refresh()
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     await move(hass, freezer, "2026-06-09T16:20:00+03:00")
     visit = hass.states.get(entity_id(hass, "sensor", "next_visit"))
     assert visit.state == "unknown"

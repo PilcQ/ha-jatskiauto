@@ -9,7 +9,7 @@ Repo: https://github.com/PilcQ/ha-jatskiauto
 - YAML-konfiguraatio poistui (vanha `sensors/jatskiauto.yaml` pitää poistaa päivitettäessä).
 - Asennusikkunan alkuteksti selittää, mitä integraatio tekee, ja kertoo, että se on yhteisön tekemä eikä Jätskiauton virallinen (fi + en käännökset).
 - Sensori: aikaleima (device_class timestamp), nimi "Seuraava käynti", oma laite per pysäkki (entry_type service). Vanha tekstitila siirtyi attribuuttiin `summary`; `next_{1,2}_*` -attribuutit säilyivät.
-- Kuukausiliikennöinti: jos pysäkin reittipäivissä ei ole yhtään päivää kuluvalla kuukaudella, "Tilanne"-sensori näyttää "Ei liikennöi tässä kuussa", aikaleimasensori on tyhjä ja `operating_this_month` = false. Kuukausi tarkistetaan jokaisella päivityksellä, joten kuun vaihtuessa muutos näkyy viimeistään päivitysvälin kuluttua.
+- Kuukausiliikennöinti: jos pysäkin reittipäivissä ei ole yhtään päivää kuluvalla kuukaudella, "Tilanne"-sensori näyttää "Ei liikennöi tässä kuussa", aikaleimasensori on tyhjä ja `operating_this_month` = false. Sensorit vaihtuvat kuun vaihtuessa ajastimella, ilman uutta hakua.
 - Päivitysväli on asetus (options flow, `OptionsFlowWithReload`, 1–48 h, oletus 12 h).
 - Pysäkin haku: ensin tarkka osuma, sitten osittainen. Vuosiluku päätellään (±6 kk tästä päivästä).
 - Repossa: README (selitys + epävirallisuus + esimerkkiautomaatio), CHANGELOG, hacs.json, MIT-lisenssi, brand-ikonit, GitHub Actions (hassfest, hacs/action, pytest), testit (14 kpl, menevät läpi synteettisellä tekstillä ja PDF:llä).
@@ -23,8 +23,8 @@ Repo: https://github.com/PilcQ/ha-jatskiauto
 | `__init__.py` | `async_setup_entry` / `async_unload_entry`, coordinator `entry.runtime_data`:ssa |
 | `const.py` | domain, conf-avaimet, päivitysvälin oletus ja rajat, reitti-URL |
 | `api.py` | PDF:n haku (HA:n aiohttp-sessio) ja tekstiksi purku executorissa |
-| `parser.py` | puhdas Python: `parse_schedule_text()`, `list_stops()`, `match_stops()`, `infer_date()`, `get_visits()`, `operates_in_month()`, `format_visit()` |
-| `coordinator.py` | `DataUpdateCoordinator`, päivitysväli optioista |
+| `parser.py` | puhdas Python: `parse_schedule_text()`, `list_stops()`, `match_stops()`, `infer_date()`, `get_visits()`, `routes_to_storage()`, `routes_from_storage()`, `format_visit()` |
+| `coordinator.py` | `DataUpdateCoordinator`, päivitysväli optioista, viimeisin reitti levyllä (`.storage/jatskiauto.<entry_id>`), uusintayritykset 15 min alkaen |
 | `config_flow.py` | config flow (user → stop, reconfigure → stop) ja options flow |
 | `diagnostics.py` | vianmääritystiedot ilman postinumeroa, pysäkkiä ja reittiä |
 | `entity.py` | entiteettien yhteinen pohja: laite, unique_id, attribuutio |

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date, datetime, time
 from zoneinfo import ZoneInfo
 
@@ -91,7 +92,6 @@ def test_season_year_from_pdf(parser, sample_text):
     # December 2026: the 2026 season is over; do not roll dates into 2027
     now = datetime(2026, 12, 13, 10, 0, tzinfo=TZ)
     assert next_stops(parser, routes, "Turvetie 7", now) == []
-    assert not parser.operates_in_month(routes, "Turvetie 7", now.date())
 
 
 def test_year_inference_across_new_year(parser):
@@ -121,15 +121,10 @@ def test_extract_text_from_pdf(parser, sample_pdf):
     assert routes[0].year == 2026
 
 
-def test_operates_in_month(parser, sample_text):
+def test_routes_survive_storage(parser, sample_text):
     routes = parser.parse_schedule_text(sample_text)
-    assert parser.operates_in_month(routes, "Turvetie 7", date(2026, 4, 20))
-    # 14.04 has passed but the truck still ran this month
-    assert parser.operates_in_month(routes, "Turvetie 7", date(2026, 4, 30))
-    assert not parser.operates_in_month(routes, "Turvetie 7", date(2026, 7, 10))
-    # Koivukuja is only on REITTI 13 (March and April)
-    assert not parser.operates_in_month(routes, "Koivukuja 3", date(2026, 5, 5))
-    assert parser.operates_in_month(routes, "Koivukuja 3", date(2026, 3, 1))
+    saved = json.loads(json.dumps(parser.routes_to_storage(routes)))
+    assert parser.routes_from_storage(saved) == routes
 
 
 def test_not_operating_text_replaces_time(parser, sample_text):
@@ -137,8 +132,7 @@ def test_not_operating_text_replaces_time(parser, sample_text):
     now = datetime(2026, 5, 2, 12, 0, tzinfo=TZ)
     visit = next_stops(parser, routes, "Koivukuja 3", now, count=1)
     assert visit == []
-    operating = parser.operates_in_month(routes, "Koivukuja 3", now.date())
-    assert parser.format_visit(None, operating) == "Ei liikennöi tässä kuussa"
+    assert parser.format_visit(None, False) == "Ei liikennöi tässä kuussa"
     # A stop with a visit later this month shows the time
     visit = next_stops(parser, routes, "Turvetie 7", now, count=1)[0]
     assert parser.format_visit(visit, True) == "12.05. klo 15:50"
